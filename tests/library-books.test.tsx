@@ -173,18 +173,47 @@ describe('R3F book zone (headless, structural only)', () => {
     expect(instanced).toBeDefined();
 
     const stopPropagation = vi.fn();
+    const featuredIndex = POSTS.findIndex((post) => post.featured);
+    const plainIndex = POSTS.findIndex((post) => !post.featured);
+    expect(featuredIndex).toBeGreaterThanOrEqual(0);
+    expect(plainIndex).toBeGreaterThanOrEqual(0);
+
+    // Round 6 (owner): only the ★ starred volumes are clickable books. A pick
+    // on a plain spine must be a complete no-op, not just a missing highlight.
     act(() => {
-      instanced!.props.onClick({ instanceId: 2, stopPropagation });
+      instanced!.props.onClick({ instanceId: plainIndex, stopPropagation });
+    });
+    expect(usePortfolioStore.getState().activeDetail).toBeNull();
+    act(() => {
+      instanced!.props.onPointerOver({
+        instanceId: plainIndex,
+        stopPropagation,
+      });
+    });
+    expect(usePortfolioStore.getState().hoveredPostId).toBeNull();
+    expect(document.body.style.cursor).toBe('');
+
+    const featuredStop = vi.fn();
+    act(() => {
+      instanced!.props.onClick({
+        instanceId: featuredIndex,
+        stopPropagation: featuredStop,
+      });
     });
     expect(detailPostId(usePortfolioStore.getState().activeDetail)).toBe(
-      postId(POSTS[2]!),
+      postId(POSTS[featuredIndex]!),
     );
-    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    expect(featuredStop).toHaveBeenCalledTimes(1);
 
     act(() => {
-      instanced!.props.onPointerOver({ instanceId: 2, stopPropagation });
+      instanced!.props.onPointerOver({
+        instanceId: featuredIndex,
+        stopPropagation,
+      });
     });
-    expect(usePortfolioStore.getState().hoveredPostId).toBe(postId(POSTS[2]!));
+    expect(usePortfolioStore.getState().hoveredPostId).toBe(
+      postId(POSTS[featuredIndex]!),
+    );
     expect(document.body.style.cursor).toBe('pointer');
 
     act(() => {

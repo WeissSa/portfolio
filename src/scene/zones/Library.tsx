@@ -129,8 +129,17 @@ export function LibraryZone({ cells, materials }: LibraryZoneProps) {
   // repeatedly cannot leak GPU buffers (review fix A1).
   useDeferredDispose(() => labelsGeometry.dispose(), [labelsGeometry]);
 
-  const bookAt = (instanceId: number | undefined): LibraryBook | undefined =>
-    instanceId === undefined ? undefined : books[instanceId];
+  /**
+   * Owner round 6: only the ★ starred (featured) entries are pickable books.
+   * The remaining volumes stay on the shelf as scenery; their full content is
+   * still available in the authoritative DOM list and keyboard menu. Returning
+   * undefined for a non-featured instance makes hover/click no-ops in one
+   * place, so no other handler needs a second featured check.
+   */
+  const bookAt = (instanceId: number | undefined): LibraryBook | undefined => {
+    const book = instanceId === undefined ? undefined : books[instanceId];
+    return book?.featured ? book : undefined;
+  };
 
   const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();

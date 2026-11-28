@@ -19,17 +19,21 @@ import { usePortfolioStore } from '../state/store';
 import { HOME_FOV_DEGREES, homeControlVisible } from './diegetic';
 import { PALETTE } from './art/palette';
 
-/** Plate size + camera-space depth used by the frustum fit below. */
-export const HOME_BADGE_SIZE = { width: 0.32, height: 0.12 } as const;
 /**
- * Owner decision (2026-11-26): the diegetic HOME control was misaligned /
- * off-centre. In live 3D the right half of the viewport is the DOM column, so
- * the "visible clean band" is the LEFT half — the badge is centred in THAT
- * band (viewport x=25% ⇒ NDC -0.5), not at viewport centre where the cards
- * would cover it. `y` stays fixed so it is vertically consistent per zone.
+ * Plate size + camera-space depth used by the frustum fit below. Round 6
+ * simplifies the oversized "◀ HOME" billboard to a slim plate: 0.058 world
+ * units at 1.1 m / fov 50 still projects to ~48–51 px on desktop and mobile,
+ * i.e. the 44 px touch target is preserved without the sloppy billboard.
+ */
+export const HOME_BADGE_SIZE = { width: 0.18, height: 0.058 } as const;
+/**
+ * Owner round-6 review: HOME is now vertically centred in the clean left band
+ * (NDC y = 0) instead of parked near the bottom edge. The x placement keeps
+ * NDC -0.5 (quarter of the viewport) because the DOM column covers the right
+ * half in live 3D.
  */
 const BAND_CENTER_NDC_X = -0.5;
-const BADGE_Y = -0.36;
+const BADGE_Y = 0;
 const BADGE_Z = -1.1;
 /** Air gap (world units) between the plate edge and the frustum edge. */
 const EDGE_MARGIN = 0.03;
@@ -96,19 +100,14 @@ export function HomeControl() {
     if (typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
     canvas.width = 256;
-    canvas.height = 96;
+    canvas.height = 80;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.fillStyle = PALETTE.brassDark;
-    ctx.fillRect(0, 0, 256, 96);
-    ctx.strokeStyle = PALETTE.brassLight;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(5, 5, 246, 86);
-    ctx.fillStyle = DESIGN_TOKENS.climate.projectorPlaqueText;
-    ctx.font = 'bold 40px Anton, Arial Narrow, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('◀ HOME', 128, 50);
+    ctx.fillRect(0, 0, 256, 80);
+    ctx.fillStyle = PALETTE.brassLight;
+    ctx.font = 'bold 48px Anton, Arial Narrow, sans-serif';
+    ctx.fillText('HOME', 62, 58);
     const built = new THREE.CanvasTexture(canvas);
     built.colorSpace = THREE.SRGBColorSpace;
     return built;

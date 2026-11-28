@@ -115,14 +115,14 @@ describe('in-world HOME control', () => {
             'diegetic-home-control',
       );
     expect(controls()).toHaveLength(1);
-    // Centred in the reserved left band (viewport 25% ⇒ NDC -0.5), not at the
-    // viewport centre where the 3D DOM column would cover the plate.
+    // Centred in the reserved left band (viewport 25% ⇒ NDC -0.5) AND on the
+    // vertical centre (NDC y=0, owner round 6), not parked near the floor.
     const [x, y, z] = controls()[0]!.props.position as [number, number, number];
     expect(x).toBeCloseTo(
       -0.5 * 1.1 * Math.tan((HOME_FOV_DEGREES * Math.PI) / 360) * (1440 / 900),
       6,
     );
-    expect([y, z]).toEqual([-0.36, -1.1]);
+    expect([y, z]).toEqual([0, -1.1]);
 
     // HOME must win even while an in-world detail owns the camera: opening a
     // detail closes the others by design, so set the live one and pick HOME.
@@ -207,7 +207,8 @@ describe('in-world HOME control', () => {
       expect(badgeWithinFrustum(placement, aspect)).toBe(true);
       // NDC -0.5 ⇒ the centre of the reserved left half at these aspects.
       expect(placement[0]).toBeCloseTo(-0.5 * halfWidth, 6);
-      expect(placement[1]).toBe(-0.36);
+      // Round 6: vertically centred, so y stays 0 at every aspect.
+      expect(placement[1]).toBe(0);
     }
     // Below the clamp threshold the guard pulls the plate inward, still fully
     // on screen — it must not be asserted against the unclamped NDC centre.
@@ -215,7 +216,9 @@ describe('in-world HOME control', () => {
     const narrowHalfWidth =
       1.1 * Math.tan((HOME_FOV_DEGREES * Math.PI) / 360) * 0.5;
     expect(badgeWithinFrustum(narrow, 0.5)).toBe(true);
-    expect(narrow[0]).toBeGreaterThan(-0.5 * narrowHalfWidth);
+    // The simplified plate is narrow enough that the clamp no longer has to
+    // fire at aspect 0.5 — the ideal NDC centre is already inside the frustum.
+    expect(narrow[0]).toBeGreaterThanOrEqual(-0.5 * narrowHalfWidth);
   });
 
   it('disposes only the material on hover; geometry/texture on true unmount', async () => {

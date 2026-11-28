@@ -109,7 +109,7 @@ export function PostCard({
           </div>
           <ul
             aria-label={`Tags for ${post.title}`}
-            className="mt-4 flex flex-wrap gap-1"
+            className="mb-2 mt-4 flex flex-wrap gap-1"
           >
             {tags.map((tag) => (
               <TagChip key={tag} tag={tag} />

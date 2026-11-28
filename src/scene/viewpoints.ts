@@ -50,22 +50,32 @@ export const ZONE_VIEWPOINTS: Record<Route, ZoneViewpoint> = {
       DESK_POSITION[2] - 0.18,
     ],
   },
-  // The Library — Experience: face the bookshelf head-on.
+  /**
+   * The Library — Experience: face the bookshelf head-on, close enough that
+   * the ★ starred spine labels are actually readable (owner round 6). The
+   * extra rightward target nudges the shelf fully into the clear left band.
+   */
   '/experience': {
-    position: [SHELF_POSITION[0] + 2.35, 1.6, SHELF_POSITION[2] + 0.1],
-    target: [SHELF_POSITION[0], 1.45, SHELF_POSITION[2]],
+    position: [SHELF_POSITION[0] + 1.85, 1.55, SHELF_POSITION[2] + 0.08],
+    target: [SHELF_POSITION[0] + 0.15, 1.45, SHELF_POSITION[2]],
   },
-  // Game cases on the desk shelf — Projects: look down at the cases.
+  /**
+   * Game cases on the desk shelf — Projects. Round 6 (owner): the old pose was
+   * too low and too far back, so the painted cartridge labels were foreshortened
+   * and unreadable. Move closer and higher for a near-face-on view of the lid
+   * art, and aim slightly right of the row so all five cartridges land in the
+   * clear LEFT band (the right half is the scrolling DOM column).
+   */
   '/projects': {
     position: [
       DESK_POSITION[0] - 0.15,
-      DESK_TOP_HEIGHT + 0.95,
-      DESK_POSITION[2] + 1.55,
+      DESK_TOP_HEIGHT + 1.05,
+      DESK_POSITION[2] + 1.05,
     ],
     target: [
-      DESK_POSITION[0] - 0.15,
-      DESK_TOP_HEIGHT + 0.05,
-      DESK_POSITION[2] + 0.18,
+      DESK_POSITION[0] + 0.35,
+      DESK_TOP_HEIGHT + 0.02,
+      DESK_POSITION[2] + 0.12,
     ],
   },
   // The Projector screen — Climate: close enough that the projected

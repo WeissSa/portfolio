@@ -86,6 +86,16 @@ export default function App() {
   const detailOpen = visibleDetail !== null;
   /** True only when WebGL actually drew a frame — never a bare mode flag. */
   const sceneLive = mode === '3d' && sceneReady;
+  /**
+   * Round 6 (owner): a zone change must read old UI → NOTHING → new UI. The
+   * outgoing zone disappears while the camera flies; the incoming zone mounts
+   * only once the camera settles. Navigation already closes any open detail,
+   * so the detail surface vanishes on the same frame. Gated on a real
+   * navigation so the initial deep-link paint and a detail close-up are never
+   * blanked.
+   */
+  const zoneInFlight = sceneLive && hasNavigated && !cameraSettled;
+  const showZone = !zoneInFlight && !detailOpen;
   const reducedMotionOptIn = usePortfolioStore((s) => s.reducedMotionOptIn);
   const setReducedMotionOptInAvailable = usePortfolioStore(
     (s) => s.setReducedMotionOptInAvailable,
@@ -163,10 +173,15 @@ export default function App() {
     // be stale and swap the column one frame early (the old desync bug).
     const state = usePortfolioStore.getState();
     const live = state.mode === '3d' && state.sceneReady;
-    if (!live || state.cameraSettled) setDisplayRoute(route);
+    if (!live || state.cameraSettled) {
+      setDisplayRoute(route);
+      // Arrival focus (round 6): keyboard users land in the new zone panel.
+      if (live && hasNavigated && !state.activeDetail)
+        document.getElementById('main')?.focus({ preventScroll: true });
+    }
     // cameraSettled/sceneLive are deliberately dependencies so the settled
     // flight commits the pending zone; the read above stays authoritative.
-  }, [route, cameraSettled, sceneLive]);
+  }, [route, cameraSettled, sceneLive, hasNavigated]);
 
   // Device-tier gate runs AFTER the 2D shell has painted (§4.5): the store
   // starts in 2D, capable devices opt into 3D, conservative devices stay 2D.
@@ -273,10 +288,17 @@ export default function App() {
           <div className="md:w-64 md:shrink-0">
             <MainMenu />
           </div>
-          <main id="main" className="min-w-0 flex-1">
-            {/* Keyboard/SR equivalent of picking the 3D projector screen. The
-                zone list is hidden while its detail is open — one surface. */}
-            {!detailOpen && mode === '3d' && displayRoute === '/climate' && (
+          <main
+            id="main"
+            tabIndex={-1}
+            aria-hidden={zoneInFlight}
+            inert={zoneInFlight}
+            className="min-w-0 flex-1"
+          >
+            {/* Optional keyboard/SR equivalent of picking the projector; the
+                climate zone itself now scrolls, so this dialog is no longer
+                needed to read it. */}
+            {showZone && mode === '3d' && displayRoute === '/climate' && (
               <Button
                 type="button"
                 onClick={() => openDetail({ kind: 'climate' })}
@@ -286,7 +308,7 @@ export default function App() {
                 {UI_COPY.viewClimateDetails}
               </Button>
             )}
-            {!detailOpen && renderZone(displayRoute)}
+            {showZone && renderZone(displayRoute)}
           </main>
         </div>
       </div>

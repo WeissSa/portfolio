@@ -695,6 +695,12 @@
     max-height: 100vh;
     margin-left: auto;
     overflow-y: auto;
+    /* Round 6: the shell is pointer-transparent so canvas picks work, but a
+       pointer-transparent scroll box cannot RECEIVE wheel events — every wheel
+       over the column fell through to the canvas and the column never scrolled
+       ("projects/career/climate cannot scroll"). Re-enable pointer events on
+       the DOM column ONLY; the diegetic picks live in the clear left band. */
+    pointer-events: auto;
     padding: var(--space-lg) var(--space-xl) var(--space-lg) var(--space-lg);
   }
 }

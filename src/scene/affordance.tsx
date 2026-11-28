@@ -162,6 +162,7 @@ export function PickableEdges({
       rotation={rotation ? [...rotation] : undefined}
       scale={scale ? [...scale] : undefined}
       renderOrder={2}
+      raycast={() => null}
     />
   );
 }

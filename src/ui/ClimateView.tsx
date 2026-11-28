@@ -41,7 +41,7 @@ export function ClimateView() {
   const yearSelectId = 'heatmap-year';
 
   return (
-    <section aria-labelledby={headingId} className="p5-cut-in">
+    <section aria-labelledby={headingId} tabIndex={0} className="p5-cut-in">
       <DisplayTitle level={2} className="mb-4 text-p5-red">
         <span id={headingId}>{CLIMATE_TITLE}</span>
       </DisplayTitle>

@@ -217,14 +217,15 @@ export function createRoomMaterials(
       roughness: 0.78,
       metalness: 0.04,
     }),
-    // Shared spine atlas: commit 6 remaps each label quad into its own cell.
+    /**
+     * Shared spine atlas: each label quad maps into its own cell. Round 6:
+     * the dim library light left the ★ titles unreadable, so the atlas feeds a
+     * faint uniform emissive term — no extra light, material or draw call.
+     */
     bookAtlas: standard({
       map: textures.bookAtlas,
-      color: textures.bookAtlas
-        ? DESIGN_TOKENS.material.textureNeutral
-        : PALETTE.bookCloth,
-      roughness: 0.85,
-      metalness: 0.02,
+      emissive: new THREE.Color(DESIGN_TOKENS.material.textureNeutral),
+      emissiveIntensity: 0.55,
     }),
     caseLabel: standard({
       map: textures.caseLabels,

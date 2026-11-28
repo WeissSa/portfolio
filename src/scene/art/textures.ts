@@ -577,7 +577,7 @@ export function planBookSpineAtlas(
     const spineW = cellW * 0.66;
     const spineX = cx + (cellW - spineW) / 2;
     const base = book.featured
-      ? shadeHex(rng.pick(BOOK_SPINE_COLORS), 0.14)
+      ? shadeHex(rng.pick(BOOK_SPINE_COLORS), 0.04)
       : rng.pick(BOOK_SPINE_COLORS);
     ops.push({
       kind: 'rect',
@@ -627,12 +627,15 @@ export function planBookSpineAtlas(
     const label = book.featured
       ? `★ ${truncate(book.title, 26)}`
       : truncate(book.title, 28);
+    // Round 6: larger type on the ★ volumes — at the shelf's on-screen size a
+    // 15px atlas glyph was unreadable. The brighter yellow on a darker cloth
+    // keeps AA contrast while the bigger glyph survives minification.
     ops.push({
       kind: 'text',
       text: label,
       x: cx + cellW / 2,
       y: cy + cellH / 2,
-      font: `${book.featured ? 15 : 13}px ${DISPLAY_FONT}`,
+      font: `${book.featured ? 19 : 14}px ${DISPLAY_FONT}`,
       color: book.featured ? PALETTE.p5Yellow : PALETTE.paper,
       align: 'center',
       angle: -Math.PI / 2,
