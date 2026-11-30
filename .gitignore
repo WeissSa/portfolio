@@ -12,8 +12,12 @@ coverage
 .env.local
 .env.*.local
 
-# Playwright capture scratch artifacts (screenshots/recordings under qa-evidence/ are tracked)
+# Playwright QA artifacts (screenshots/recordings/perf under qa-evidence/ are
+# generated locally on demand and ignored; the perf baseline JSON is committed)
 qa-evidence/.artifacts/
+qa-evidence/screenshots/
+qa-evidence/recordings/
+qa-evidence/perf/
 
 # Logs
 npm-debug.log*
