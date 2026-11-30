@@ -556,6 +556,9 @@
   /* Centred, single surface: never clipped off-screen, never parked under the
      pointer menu. The slightly lower centre leaves room for the menu strip. */
   left: 50%;
+  /* Neutralise the native <dialog> UA `inset-inline-end: 0` so the explicit
+     width + translate centring below is the only positioning input. */
+  right: auto;
   top: calc(50% + 1.25rem);
   z-index: 11;
   display: flex;

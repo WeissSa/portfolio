@@ -6,10 +6,11 @@
  * panel styled as an in-world page/screen: the full verbatim content is here,
  * never a truncated painted copy. The room stays visible around it.
  *
- * Accessibility: role=dialog + aria-modal, trapped Tab, a visible Close button,
- * Escape to dismiss, a polite live announcement from the caller, and focus
- * restored to the 3D pick proxy (`#detail-return`) or the DOM opener. Focus
- * starts in the scrollable body so wheel scrolling works immediately on open.
+ * Accessibility: a semantic dialog with aria-modal, trapped Tab, a visible
+ * Close button, Escape to dismiss, a polite live announcement from the caller,
+ * and focus restored to the 3D pick proxy (`#detail-return`) or the DOM opener.
+ * Focus starts in the scrollable body so wheel scrolling works immediately on
+ * open. Focus-in/out is reported to the store to light the in-world object.
  */
 import { useRef, type ReactNode } from 'react';
 import { UI_COPY } from '../content/ui-copy';
@@ -17,6 +18,7 @@ import { useModalFrame } from '../lib/dialog-effects';
 import { useDetailFocusRestore } from '../lib/use-detail-focus-restore';
 import { usePortfolioStore } from '../state/store';
 import type { DetailSurface } from '../types/enums';
+import { DetailDialog } from './DetailDialog';
 
 export interface DetailMirrorProps {
   /** Accessible dialog name (the same title the visible dialog carries). */
@@ -58,7 +60,7 @@ export function DetailMirror({
   // The modal frame owns the scrim, body scroll lock, shell inert state, Escape
   // and the focus trap. Restore is owned by the effect above (it prefers the
   // F2 canvas-trigger proxy), so the trap must not race it with a second one.
-  const trapRef = useModalFrame<HTMLElement>({
+  const trapRef = useModalFrame<HTMLDialogElement>({
     active: true,
     onClose,
     blockEscape,
@@ -75,19 +77,15 @@ export function DetailMirror({
         aria-hidden="true"
         onClick={onClose}
       />
-      <section
-        ref={trapRef}
-        tabIndex={-1}
+      <DetailDialog
+        frameRef={trapRef}
+        label={label}
+        surface={surface}
         className="detail-mirror p5-panel p5-panel--slashed post-detail-card"
-        data-detail-surface={surface}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
         onFocusCapture={() => setFocused(true)}
         onBlurCapture={(event) => {
-          if (
-            !event.currentTarget.contains(event.relatedTarget as Node | null)
-          ) {
+          const next = event.relatedTarget;
+          if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
             setFocused(false);
           }
         }}
@@ -117,7 +115,7 @@ export function DetailMirror({
         >
           {children}
         </div>
-      </section>
+      </DetailDialog>
     </>
   );
 }
