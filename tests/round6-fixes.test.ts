@@ -1,7 +1,7 @@
 /**
- * Round-6 owner fixes, unit-level guards. The real-browser assertions live in
- * scripts/qa/round6.spec.ts; these pin the pure geometry/CSS contracts that a
- * screenshot alone cannot fail on.
+ * Round-6 owner fixes, unit-level guards. The real-browser assertions were
+ * captured during the original round-6 QA pass; these pin the pure geometry/CSS
+ * contracts that a screenshot alone cannot fail on.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

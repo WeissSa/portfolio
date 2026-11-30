@@ -1,8 +1,8 @@
 /**
  * Round-7 owner fixes — unit-level guards for the pure contracts that a
  * screenshot alone cannot fail on. The real-browser evidence (picks, framing,
- * lamp shade, carpet, bottom-left HOME, absence of removed controls) lives in
- * scripts/qa/round7.spec.ts and /tmp/opencode/ux-round7-evidence/.
+ * lamp shade, carpet, bottom-left HOME, absence of removed controls) was
+ * gathered during the original round-7 QA pass.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
