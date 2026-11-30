@@ -16,6 +16,7 @@ import { UI_COPY } from '../content/ui-copy';
 import { useModalFrame } from '../lib/dialog-effects';
 import { useDetailFocusRestore } from '../lib/use-detail-focus-restore';
 import { usePortfolioStore } from '../state/store';
+import type { DetailSurface } from '../types/enums';
 
 export interface DetailMirrorProps {
   /** Accessible dialog name (the same title the visible dialog carries). */
@@ -23,7 +24,7 @@ export interface DetailMirrorProps {
   /** Visible heading inside the framed panel. */
   title: string;
   /** Which in-world object lights up while the panel is open. */
-  surface: 'book' | 'case' | 'monitor' | 'projector';
+  surface: DetailSurface;
   onClose: () => void;
   /** Full accessible name of the close control. */
   closeLabel?: string;

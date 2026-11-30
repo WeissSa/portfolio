@@ -8,16 +8,22 @@ import { useEffect } from 'react';
 import { Button } from '@mantine/core';
 import { BIO_PARAGRAPH } from '../content/bio';
 import { UI_COPY } from '../content/ui-copy';
+import { AboutWindowId } from '../types/enums';
 import { usePortfolioStore } from '../state/store';
 import { DisplayTitle, P5Panel } from './primitives';
-import { AboutWindow, focusAfterClose, type WindowSpec } from './AboutWindow';
+import {
+  aboutIconId,
+  AboutWindow,
+  focusAfterClose,
+  type WindowSpec,
+} from './AboutWindow';
 
 const WINDOWS: readonly WindowSpec[] = [
-  { id: 'bio', label: 'Bio', glyph: '👤' },
-  { id: 'now', label: 'Now', glyph: '⏱' },
-  { id: 'hobbies', label: 'Hobbies', glyph: '🥾' },
-  { id: 'skills', label: 'Skills', glyph: '★' },
-  { id: 'links', label: 'Links', glyph: '🔗' },
+  { id: AboutWindowId.Bio, label: 'Bio', glyph: '👤' },
+  { id: AboutWindowId.Now, label: 'Now', glyph: '⏱' },
+  { id: AboutWindowId.Hobbies, label: 'Hobbies', glyph: '🥾' },
+  { id: AboutWindowId.Skills, label: 'Skills', glyph: '★' },
+  { id: AboutWindowId.Links, label: 'Links', glyph: '🔗' },
 ];
 
 export function AboutDesktop({
@@ -70,7 +76,7 @@ export function AboutDesktop({
           {WINDOWS.map((spec) => (
             <li key={spec.id}>
               <Button
-                id={`about-icon-${spec.id}`}
+                id={aboutIconId(spec.id)}
                 type="button"
                 onClick={() => openWindow(spec.id)}
                 aria-expanded={openWindows.includes(spec.id)}

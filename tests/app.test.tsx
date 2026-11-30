@@ -1,3 +1,4 @@
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,8 +106,8 @@ describe('3D-by-default on capable devices (owner decision)', () => {
     window.location.hash = '';
     usePortfolioStore.setState({
       activeDetail: null,
-      mode: '2d',
-      autoMode: '2d',
+      mode: ViewMode.TwoD,
+      autoMode: ViewMode.TwoD,
       activeZone: '/',
       hasNavigated: false,
       openWindows: [],
@@ -117,8 +118,10 @@ describe('3D-by-default on capable devices (owner decision)', () => {
     stubCapabilities();
     render(<App />);
 
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('3d'));
-    expect(usePortfolioStore.getState().autoMode).toBe('3d');
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD),
+    );
+    expect(usePortfolioStore.getState().autoMode).toBe(ViewMode.ThreeD);
     expect(screen.getByTestId('scene-stub')).toBeInTheDocument();
     // The shell painted FIRST: app-initial is still on the fully-visible DOM,
     // so the canvas fade-in cannot cause an opacity-0 frame-0 content jump.
@@ -135,8 +138,10 @@ describe('3D-by-default on capable devices (owner decision)', () => {
     stubCapabilities({ pointer: 'coarse' });
     render(<App />);
 
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('3d'));
-    expect(usePortfolioStore.getState().autoMode).toBe('3d');
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD),
+    );
+    expect(usePortfolioStore.getState().autoMode).toBe(ViewMode.ThreeD);
     expect(screen.getByTestId('scene-stub')).toBeInTheDocument();
   });
 
@@ -144,8 +149,10 @@ describe('3D-by-default on capable devices (owner decision)', () => {
     stubCapabilities({ reducedMotion: true });
     render(<App />);
 
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('2d'));
-    expect(usePortfolioStore.getState().autoMode).toBe('2d');
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD),
+    );
+    expect(usePortfolioStore.getState().autoMode).toBe(ViewMode.TwoD);
     expect(screen.queryByTestId('scene-stub')).not.toBeInTheDocument();
   });
 
@@ -156,22 +163,26 @@ describe('3D-by-default on capable devices (owner decision)', () => {
     const first = render(<App />);
 
     // The informed opt-in is the only way reduced motion reaches 3D.
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('3d'));
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD),
+    );
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Auto' }));
-    expect(usePortfolioStore.getState().mode).toBe('2d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
     expect(localStorage.getItem(REDUCED_MOTION_OPTIN_KEY)).toBeNull();
 
     // Simulate a reload: a fresh store seeds the opt-in from localStorage and
     // the same reduced-motion capability gate runs again.
     first.unmount();
     usePortfolioStore.setState({
-      mode: '2d',
-      autoMode: '2d',
+      mode: ViewMode.TwoD,
+      autoMode: ViewMode.TwoD,
       reducedMotionOptIn: readReducedMotionOptIn(),
     });
     render(<App />);
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('2d'));
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD),
+    );
     expect(usePortfolioStore.getState().reducedMotionOptIn).toBe(false);
     expect(screen.queryByTestId('scene-stub')).not.toBeInTheDocument();
   });
@@ -179,7 +190,9 @@ describe('3D-by-default on capable devices (owner decision)', () => {
   it('gates the 3D layout on scene readiness and revokes it on context loss', async () => {
     stubCapabilities();
     render(<App />);
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('3d'));
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD),
+    );
     const shell = screen.getByRole('link', { name: /skip to content/i })
       .parentElement as HTMLElement;
     // Mode intent alone is NOT enough: no frame drawn → full-width 2D layout.
@@ -195,15 +208,17 @@ describe('3D-by-default on capable devices (owner decision)', () => {
 
   it('a manual 2D override wins; Auto restores the desktop 3D default', async () => {
     stubCapabilities();
-    localStorage.setItem(MODE_STORAGE_KEY, '2d');
+    localStorage.setItem(MODE_STORAGE_KEY, ViewMode.TwoD);
     render(<App />);
 
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('2d'));
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD),
+    );
     expect(screen.queryByTestId('scene-stub')).not.toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Auto' }));
-    expect(usePortfolioStore.getState().mode).toBe('3d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD);
     expect(screen.getByTestId('scene-stub')).toBeInTheDocument();
   });
 
@@ -212,15 +227,17 @@ describe('3D-by-default on capable devices (owner decision)', () => {
     window.location.hash = '#/about';
     act(() => {
       usePortfolioStore.setState({
-        mode: '3d',
-        autoMode: '3d',
+        mode: ViewMode.ThreeD,
+        autoMode: ViewMode.ThreeD,
         openWindows: [],
       });
-      usePortfolioStore.getState().openDetail({ kind: 'about' });
+      usePortfolioStore.getState().openDetail({ kind: DetailKind.About });
     });
     render(<App />);
 
-    await waitFor(() => expect(usePortfolioStore.getState().mode).toBe('3d'));
+    await waitFor(() =>
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD),
+    );
     expect(screen.getAllByRole('button', { name: /Bio/ })).toHaveLength(1);
     expect(document.querySelectorAll('#about-icon-bio')).toHaveLength(1);
     // The detail frame owns the heading; AboutDesktop hides its copy so the

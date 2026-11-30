@@ -23,6 +23,7 @@ import { useDeferredDispose } from '../../lib/deferred-dispose';
 import { focusDetailTrigger } from '../../lib/detail-mode';
 import { DESIGN_TOKENS } from '../../styles/design-tokens';
 import { usePortfolioStore } from '../../state/store';
+import { DetailKind } from '../../types/enums';
 import { CRT_DOCK, DIEGETIC_ROWS } from '../diegetic';
 import { MONITOR_VIEWPOINT } from '../viewpoints';
 import type { RoomPart } from '../art/geometry';
@@ -122,7 +123,7 @@ export function DeskZone({ monitor, materials }: DeskZoneProps) {
     // In-world CRT content is painted below; this opens the one About detail
     // and focuses the F2 trigger proxy (no-op when the DOM proxy is absent).
     focusDetailTrigger();
-    openDetail({ kind: 'about' });
+    openDetail({ kind: DetailKind.About });
   };
   const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();

@@ -4,6 +4,7 @@
  * equivalent, hover parity and resource disposal. R3F tests are structural
  * (no pixel verification — appearance needs a real browser screenshot review).
  */
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -45,7 +46,7 @@ describe('book selection → shared DOM detail panel', () => {
 
   it('opens the PostCard detail for the selected post with an aria-live notice', async () => {
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(first) },
+      activeDetail: { kind: DetailKind.Post, id: postId(first) },
     });
     renderExperience();
 
@@ -69,7 +70,7 @@ describe('book selection → shared DOM detail panel', () => {
   it('renders the ★ featured marker inside the detail for a featured post', () => {
     const featured = POSTS.find((post) => post.featured)!;
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(featured) },
+      activeDetail: { kind: DetailKind.Post, id: postId(featured) },
     });
     renderExperience();
     const dialog = screen.getByRole('dialog', {
@@ -85,7 +86,7 @@ describe('book selection → shared DOM detail panel', () => {
     document.body.appendChild(opener);
     opener.focus();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(first) },
+      activeDetail: { kind: DetailKind.Post, id: postId(first) },
     });
     render(<App />);
 
@@ -136,7 +137,7 @@ describe('accessible DOM equivalent (never canvas-gated)', () => {
     // the detail instead of showing the same post twice.
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'post', id: postId(first) },
+        activeDetail: { kind: DetailKind.Post, id: postId(first) },
         hoveredPostId: null,
       }),
     );
@@ -248,7 +249,7 @@ describe('R3F book zone (headless, structural only)', () => {
     const beforeOther = labelZ(0);
     act(() => {
       usePortfolioStore.setState({
-        activeDetail: { kind: 'post', id: postId(POSTS[selected]!) },
+        activeDetail: { kind: DetailKind.Post, id: postId(POSTS[selected]!) },
       });
     });
     expect(labelZ(selected) - beforeSelected).toBeCloseTo(0.13, 6);
@@ -301,8 +302,8 @@ describe('UX fix: no painted book page in the room', () => {
   beforeEach(() => {
     materials = createRoomMaterials({ bookAtlas: new THREE.Texture() });
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(first) },
-      mode: '3d',
+      activeDetail: { kind: DetailKind.Post, id: postId(first) },
+      mode: ViewMode.ThreeD,
       sceneReady: true,
       pointerFine: true,
     });

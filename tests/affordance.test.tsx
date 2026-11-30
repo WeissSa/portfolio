@@ -4,6 +4,7 @@
  * below check the applied state on the plaque and on books, while the store
  * test pins that spotlights wait for the camera to settle.
  */
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { renderHook } from '@testing-library/react';
 import ReactThreeTestRenderer, { act } from '@react-three/test-renderer';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +30,7 @@ import { WallPlaque } from '../src/scene/zones/WallPlaque';
 beforeEach(() => {
   usePortfolioStore.setState({
     activeDetail: null,
-    mode: '2d',
+    mode: ViewMode.TwoD,
     activeZone: '/',
     cameraSettled: true,
     pointerFine: true,
@@ -68,11 +69,16 @@ describe('affordance primitives', () => {
     const { result } = renderHook(() => useZoneSpotlight('/projects'));
     expect(result.current).toBe(false); // 2D
 
-    act(() => usePortfolioStore.setState({ mode: '3d', activeZone: '/' }));
+    act(() =>
+      usePortfolioStore.setState({ mode: ViewMode.ThreeD, activeZone: '/' }),
+    );
     expect(result.current).toBe(false); // wrong zone
 
     act(() =>
-      usePortfolioStore.setState({ mode: '3d', activeZone: '/projects' }),
+      usePortfolioStore.setState({
+        mode: ViewMode.ThreeD,
+        activeZone: '/projects',
+      }),
     );
     expect(result.current).toBe(true);
 
@@ -128,7 +134,7 @@ describe('diegetic pick affordance in the R3F scene', () => {
 
     act(() => {
       usePortfolioStore.setState({
-        mode: '3d',
+        mode: ViewMode.ThreeD,
         menuHoverRoute: null,
         menuFocusRoute: null,
       });
@@ -169,7 +175,9 @@ describe('diegetic pick affordance in the R3F scene', () => {
 
     act(() => {
       usePortfolioStore.getState().setHoveredPost(null);
-      usePortfolioStore.getState().openDetail({ kind: 'post', id: id });
+      usePortfolioStore
+        .getState()
+        .openDetail({ kind: DetailKind.Post, id: id });
     });
     expect(outlines()).toHaveLength(1);
     expect(outlineOpacity()).toBe(1);

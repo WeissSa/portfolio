@@ -1,3 +1,4 @@
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { DetailOverlay } from '../src/ui/DetailOverlay';
 /**
  * Climate projector (REWORK_PLAN §3.2.4 / §4.4, commit 9): live heatmap
@@ -117,7 +118,7 @@ beforeEach(() => {
     activeDetail: null,
     climate: readyClimate(),
     selectedClimateYear: 2024,
-    mode: '2d',
+    mode: ViewMode.TwoD,
   });
   document.body.style.cursor = '';
 });
@@ -389,8 +390,8 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
   it('shows the same statement, widgets, selector, legend and links as 2D', () => {
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'climate' },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Climate },
+        mode: ViewMode.ThreeD,
       }),
     );
     renderWithProviders(<DetailOverlay />);
@@ -430,8 +431,8 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
   it('renders one valid h2 from the title prop (no <p> or nested heading)', () => {
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'climate' },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Climate },
+        mode: ViewMode.ThreeD,
       }),
     );
     renderWithProviders(<DetailOverlay />);
@@ -460,8 +461,8 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
     opener.focus();
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'climate' },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Climate },
+        mode: ViewMode.ThreeD,
       }),
     );
     renderWithProviders(<DetailOverlay />);
@@ -482,8 +483,8 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
     const user = userEvent.setup();
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'climate' },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Climate },
+        mode: ViewMode.ThreeD,
       }),
     );
     renderWithProviders(<DetailOverlay />);
@@ -497,8 +498,8 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
     const user = userEvent.setup();
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'climate' },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Climate },
+        mode: ViewMode.ThreeD,
       }),
     );
     renderWithProviders(<DetailOverlay />);
@@ -513,8 +514,8 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
   it('opening another detail replaces it; Escape closes only the current one', async () => {
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'climate' },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Climate },
+        mode: ViewMode.ThreeD,
       }),
     );
     renderWithProviders(<DetailOverlay />);
@@ -524,7 +525,7 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
     // stacking a second dialog with a competing Escape handler.
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'post', id: postId(POSTS[0]!) },
+        activeDetail: { kind: DetailKind.Post, id: postId(POSTS[0]!) },
       }),
     );
     await waitFor(() =>
@@ -543,7 +544,7 @@ describe('keyboard path in 3D + unchanged 2D route', () => {
     window.history.replaceState({}, '', '/?detail=climate#/climate');
     try {
       renderWithProviders(<App />); // mounts in 2D (jsdom has no WebGL2)
-      act(() => usePortfolioStore.setState({ mode: '3d' }));
+      act(() => usePortfolioStore.setState({ mode: ViewMode.ThreeD }));
 
       expect(
         await screen.findByRole('dialog', { name: /Climate/ }),
@@ -557,7 +558,7 @@ describe('keyboard path in 3D + unchanged 2D route', () => {
       ).not.toBeInTheDocument();
 
       // Leaving 3D clears the panel but keeps the shared year.
-      act(() => usePortfolioStore.getState().setMode('2d'));
+      act(() => usePortfolioStore.getState().setMode(ViewMode.TwoD));
       expect(
         usePortfolioStore.getState().activeDetail?.kind === 'climate',
       ).toBe(false);
@@ -568,7 +569,9 @@ describe('keyboard path in 3D + unchanged 2D route', () => {
   });
 
   it('renders the full 2D /climate view with the shared year selector', async () => {
-    act(() => usePortfolioStore.setState({ activeDetail: null, mode: '2d' }));
+    act(() =>
+      usePortfolioStore.setState({ activeDetail: null, mode: ViewMode.TwoD }),
+    );
     renderWithProviders(<ClimateView />);
     expect(
       screen.getByRole('heading', {
@@ -594,8 +597,8 @@ describe('UX fix: no painted projector INFO plane', () => {
     try {
       act(() =>
         usePortfolioStore.setState({
-          activeDetail: { kind: 'climate' },
-          mode: '3d',
+          activeDetail: { kind: DetailKind.Climate },
+          mode: ViewMode.ThreeD,
           sceneReady: true,
           pointerFine: true,
         }),

@@ -5,6 +5,7 @@
  * still requires a real browser — deferred to the milestone screenshot review
  * (REWORK_PLAN §6).
  */
+import { DetailKind } from '../src/types/enums';
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import ReactThreeTestRenderer from '@react-three/test-renderer';
@@ -504,7 +505,9 @@ describe('RoomScene headless render', () => {
 
   it('actually animates a ProjectCases lid in useFrame when selected', async () => {
     const projectId = postId(PROJECTS[0]!);
-    usePortfolioStore.getState().openDetail({ kind: 'project', id: projectId });
+    usePortfolioStore
+      .getState()
+      .openDetail({ kind: DetailKind.Project, id: projectId });
     try {
       const renderer = await ReactThreeTestRenderer.create(
         <RoomScene

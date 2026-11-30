@@ -1,3 +1,4 @@
+import { ViewMode, DetailKind, DetailSurface } from '../src/types/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -75,7 +76,7 @@ describe('axe-core accessibility scans (2D mode)', () => {
     const post = POSTS[0]!;
     window.location.hash = '#/experience';
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(post) },
+      activeDetail: { kind: DetailKind.Post, id: postId(post) },
     });
     const { container } = render(<App />);
 
@@ -114,7 +115,7 @@ describe('axe-core accessibility scans (forced 3D over canvas)', () => {
     act(() =>
       usePortfolioStore.setState({
         activeDetail: null,
-        mode: '3d', // A frame must actually have drawn: sceneReady is what flips the shell
+        mode: ViewMode.ThreeD, // A frame must actually have drawn: sceneReady is what flips the shell
         // into diegetic mode, so these scans exercise the DOM mirrors, not the
         // fallback dialogs (the QA spec covers those fallbacks in a browser).
         sceneReady: true,
@@ -153,32 +154,32 @@ describe('axe-core accessibility scans (forced 3D over canvas)', () => {
     string,
   ][] = [
     [
-      'book',
+      DetailSurface.Book,
       '#/experience',
-      { activeDetail: { kind: 'post', id: postId(POSTS[0]!) } },
+      { activeDetail: { kind: DetailKind.Post, id: postId(POSTS[0]!) } },
       new RegExp(POSTS[0]!.title),
-      'book',
+      DetailSurface.Book,
     ],
     [
-      'case',
+      DetailSurface.Case,
       '#/projects',
-      { activeDetail: { kind: 'project', id: postId(PROJECTS[0]!) } },
+      { activeDetail: { kind: DetailKind.Project, id: postId(PROJECTS[0]!) } },
       new RegExp(PROJECTS[0]!.title),
-      'case',
+      DetailSurface.Case,
     ],
     [
-      'monitor',
+      DetailSurface.Monitor,
       '#/about',
-      { activeDetail: { kind: 'about' } },
+      { activeDetail: { kind: DetailKind.About } },
       /About Sam/,
-      'monitor',
+      DetailSurface.Monitor,
     ],
     [
-      'projector',
+      DetailSurface.Projector,
       '#/climate',
-      { activeDetail: { kind: 'climate' } },
+      { activeDetail: { kind: DetailKind.Climate } },
       /Details/,
-      'projector',
+      DetailSurface.Projector,
     ],
   ];
 

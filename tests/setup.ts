@@ -1,3 +1,4 @@
+import { ViewMode } from '../src/types/enums';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
@@ -22,8 +23,8 @@ afterEach(() => {
     // Storage may be unavailable; nothing to clean.
   }
   usePortfolioStore.setState({
-    mode: '2d',
-    autoMode: '2d',
+    mode: ViewMode.TwoD,
+    autoMode: ViewMode.TwoD,
     reducedMotionOptIn: false,
     reducedMotionOptInAvailable: false,
     sceneReady: false,

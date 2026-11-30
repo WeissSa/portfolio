@@ -21,6 +21,7 @@ import { useDeferredDispose } from '../lib/deferred-dispose';
 import type { Route } from '../lib/router';
 import { DESIGN_TOKENS } from '../styles/design-tokens';
 import { usePortfolioStore } from '../state/store';
+import { ViewMode } from '../types/enums';
 import { PALETTE } from './art/palette';
 
 export type PickAffordance = 'idle' | 'zone' | 'hover' | 'selected';
@@ -56,7 +57,9 @@ export function affordanceOpacity(state: PickAffordance): number {
 export function useZoneSpotlight(zone: Route): boolean {
   return usePortfolioStore(
     (state) =>
-      state.mode === '3d' && state.activeZone === zone && state.cameraSettled,
+      state.mode === ViewMode.ThreeD &&
+      state.activeZone === zone &&
+      state.cameraSettled,
   );
 }
 

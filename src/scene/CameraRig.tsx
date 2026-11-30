@@ -38,6 +38,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type { DeviceTier } from '../lib/device-tier';
 import { useDiegeticDetail } from '../lib/detail-mode';
 import { usePortfolioStore } from '../state/store';
+import { DetailKind, DetailSurface } from '../types/enums';
 import { advancePainterlyTime } from './diegetic';
 import {
   IDLE_DRIFT_AMPLITUDE,
@@ -45,11 +46,7 @@ import {
   motionAllowed,
   motionWindow,
 } from './camera-motion';
-import {
-  getCameraViewpoint,
-  HOME_VIEWPOINT,
-  type DetailKind,
-} from './viewpoints';
+import { getCameraViewpoint, HOME_VIEWPOINT } from './viewpoints';
 
 const DAMP_LAMBDA = 3.6;
 /**
@@ -84,15 +81,15 @@ export function CameraRig({
   // Only fine-pointer live 3D flies to a detail close-up; fallback modes keep
   // the zone viewpoint (the visible DOM dialog does its own thing).
   const diegetic = useDiegeticDetail();
-  const detail: DetailKind | null =
+  const detail: DetailSurface | null =
     diegetic && detailKind
-      ? detailKind === 'post'
-        ? 'book'
-        : detailKind === 'project'
-          ? 'case'
-          : detailKind === 'about'
-            ? 'monitor'
-            : 'projector'
+      ? detailKind === DetailKind.Post
+        ? DetailSurface.Book
+        : detailKind === DetailKind.Project
+          ? DetailSurface.Case
+          : detailKind === DetailKind.About
+            ? DetailSurface.Monitor
+            : DetailSurface.Projector
       : null;
   const setCameraSettled = usePortfolioStore((state) => state.setCameraSettled);
   const camera = useThree((state) => state.camera);

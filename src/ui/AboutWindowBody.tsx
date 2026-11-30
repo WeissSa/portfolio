@@ -12,18 +12,18 @@ import {
 import { LINKS } from '../content/links';
 import { UI_COPY } from '../content/ui-copy';
 import { SKILLS } from '../content/posts';
-import type { AboutWindowId } from '../state/store';
+import { AboutWindowId } from '../types/enums';
 
 export function AboutWindowBody({ id }: { id: AboutWindowId }) {
   switch (id) {
-    case 'bio':
+    case AboutWindowId.Bio:
       return (
         <>
           <h3 className="p5-display mb-2 text-lg">{WELCOME_TITLE}</h3>
           <p className="max-w-prose text-sm leading-relaxed">{BIO_PARAGRAPH}</p>
         </>
       );
-    case 'now':
+    case AboutWindowId.Now:
       return (
         <>
           <h3 className="p5-display mb-2 text-lg">Now</h3>
@@ -34,7 +34,7 @@ export function AboutWindowBody({ id }: { id: AboutWindowId }) {
           ))}
         </>
       );
-    case 'hobbies':
+    case AboutWindowId.Hobbies:
       return (
         <>
           <h3 className="p5-display mb-2 text-lg">Hobbies</h3>
@@ -43,7 +43,7 @@ export function AboutWindowBody({ id }: { id: AboutWindowId }) {
           </p>
         </>
       );
-    case 'skills':
+    case AboutWindowId.Skills:
       return (
         <>
           <h3 className="p5-display mb-2 text-lg">Skills</h3>
@@ -56,7 +56,7 @@ export function AboutWindowBody({ id }: { id: AboutWindowId }) {
           </ul>
         </>
       );
-    case 'links':
+    case AboutWindowId.Links:
       return (
         <>
           <h3 className="p5-display mb-2 text-lg">Links</h3>

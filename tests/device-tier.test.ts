@@ -3,6 +3,7 @@
  * commit 5). All classifiers are pure; the storage helpers run against jsdom's
  * localStorage and are cleaned up by the shared afterEach in tests/setup.ts.
  */
+import { ViewMode } from '../src/types/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   capabilityGate,
@@ -80,11 +81,17 @@ describe('classifyTier', () => {
 
 describe('recommendMode', () => {
   it('auto-drops to 2D for reduced motion, save-data, no WebGL2 or low tier', () => {
-    expect(recommendMode(capable)).toBe('3d');
-    expect(recommendMode(withOverrides({ reducedMotion: true }))).toBe('2d');
-    expect(recommendMode(withOverrides({ saveData: true }))).toBe('2d');
-    expect(recommendMode(withOverrides({ webgl2: false }))).toBe('2d');
-    expect(recommendMode(withOverrides({ deviceMemory: 2 }))).toBe('2d');
+    expect(recommendMode(capable)).toBe(ViewMode.ThreeD);
+    expect(recommendMode(withOverrides({ reducedMotion: true }))).toBe(
+      ViewMode.TwoD,
+    );
+    expect(recommendMode(withOverrides({ saveData: true }))).toBe(
+      ViewMode.TwoD,
+    );
+    expect(recommendMode(withOverrides({ webgl2: false }))).toBe(ViewMode.TwoD);
+    expect(recommendMode(withOverrides({ deviceMemory: 2 }))).toBe(
+      ViewMode.TwoD,
+    );
   });
 
   it('defaults capable MOBILE (touch/coarse pointer) to 3D too', () => {
@@ -94,9 +101,9 @@ describe('recommendMode', () => {
       hardwareConcurrency: 4,
     });
     expect(classifyTier(mobile)).toBe('mobile');
-    expect(recommendMode(mobile)).toBe('3d');
+    expect(recommendMode(mobile)).toBe(ViewMode.ThreeD);
     expect(resolveMode(mobile)).toMatchObject({
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       tier: 'mobile',
       source: 'auto',
       reason: 'capable',
@@ -106,7 +113,7 @@ describe('recommendMode', () => {
   it('defaults a capable fine-pointer desktop to 3D with no stored override', () => {
     expect(readManualMode()).toBeNull();
     expect(resolveMode(capable)).toMatchObject({
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       tier: 'desktop',
       source: 'auto',
       reason: 'capable',
@@ -116,16 +123,16 @@ describe('recommendMode', () => {
   it('keeps static gates authoritative on mobile (2D on constraint)', () => {
     const mobile = { pointerType: 'coarse' as const };
     expect(recommendMode(withOverrides({ ...mobile, deviceMemory: 2 }))).toBe(
-      '2d',
+      ViewMode.TwoD,
     );
     expect(recommendMode(withOverrides({ ...mobile, saveData: true }))).toBe(
-      '2d',
+      ViewMode.TwoD,
     );
     expect(
       recommendMode(withOverrides({ ...mobile, reducedMotion: true })),
-    ).toBe('2d');
+    ).toBe(ViewMode.TwoD);
     expect(recommendMode(withOverrides({ ...mobile, webgl2: false }))).toBe(
-      '2d',
+      ViewMode.TwoD,
     );
   });
 });
@@ -135,11 +142,11 @@ describe('manual mode persistence', () => {
 
   it('round-trips 2d/3d and ignores invalid or absent values', () => {
     expect(readManualMode()).toBeNull();
-    writeManualMode('3d');
-    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe('3d');
-    expect(readManualMode()).toBe('3d');
-    writeManualMode('2d');
-    expect(readManualMode()).toBe('2d');
+    writeManualMode(ViewMode.ThreeD);
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe(ViewMode.ThreeD);
+    expect(readManualMode()).toBe(ViewMode.ThreeD);
+    writeManualMode(ViewMode.TwoD);
+    expect(readManualMode()).toBe(ViewMode.TwoD);
     localStorage.setItem(MODE_STORAGE_KEY, 'auto');
     expect(readManualMode()).toBeNull();
     clearManualMode();
@@ -147,16 +154,16 @@ describe('manual mode persistence', () => {
   });
 
   it('honours a persisted override only when 3D is safe', () => {
-    writeManualMode('3d');
+    writeManualMode(ViewMode.ThreeD);
     expect(resolveMode(capable)).toMatchObject({
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       source: 'manual',
       reason: 'manual',
     });
 
-    writeManualMode('2d');
+    writeManualMode(ViewMode.TwoD);
     expect(resolveMode(capable)).toMatchObject({
-      mode: '2d',
+      mode: ViewMode.TwoD,
       source: 'manual',
       reason: 'manual',
     });
@@ -164,9 +171,9 @@ describe('manual mode persistence', () => {
 
   // CRASH-ON-LOAD FIX: a stale "3d" override must never beat a capability gate.
   it('forces 2D for webgl2:false + stored 3d', () => {
-    writeManualMode('3d');
+    writeManualMode(ViewMode.ThreeD);
     expect(resolveMode(withOverrides({ webgl2: false }))).toMatchObject({
-      mode: '2d',
+      mode: ViewMode.TwoD,
       source: 'auto',
       reason: 'no-webgl2',
       tier: 'low',
@@ -174,22 +181,27 @@ describe('manual mode persistence', () => {
   });
 
   it('forces 2D for saveData:true + stored 3d', () => {
-    writeManualMode('3d');
+    writeManualMode(ViewMode.ThreeD);
     expect(resolveMode(withOverrides({ saveData: true }))).toMatchObject({
-      mode: '2d',
+      mode: ViewMode.TwoD,
       source: 'auto',
       reason: 'save-data',
     });
   });
 
   it('forces 2D for reduced-motion and very-low tier + stored 3d', () => {
-    writeManualMode('3d');
+    writeManualMode(ViewMode.ThreeD);
     expect(resolveMode(withOverrides({ reducedMotion: true })).reason).toBe(
       'reduced-motion',
     );
-    expect(resolveMode(withOverrides({ reducedMotion: true })).mode).toBe('2d');
+    expect(resolveMode(withOverrides({ reducedMotion: true })).mode).toBe(
+      ViewMode.TwoD,
+    );
     const low = withOverrides({ deviceMemory: 2 });
-    expect(resolveMode(low)).toMatchObject({ mode: '2d', reason: 'low-tier' });
+    expect(resolveMode(low)).toMatchObject({
+      mode: ViewMode.TwoD,
+      reason: 'low-tier',
+    });
   });
 
   it('exposes the first gate so the UI can disable the 3D option', () => {
@@ -204,7 +216,7 @@ describe('manual mode persistence', () => {
 
   it('reports the reason for automatic decisions', () => {
     expect(resolveMode(capable)).toMatchObject({
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       source: 'auto',
       reason: 'capable',
     });
@@ -237,7 +249,7 @@ describe('persisted scene failure (crash recovery)', () => {
 
     // Path 2 — writeSceneFailure() then resolveMode() forces the 2D shell.
     expect(resolveMode(capable)).toMatchObject({
-      mode: '2d',
+      mode: ViewMode.TwoD,
       source: 'auto',
       reason: 'scene-failed',
     });
@@ -247,7 +259,7 @@ describe('persisted scene failure (crash recovery)', () => {
     localStorage.setItem(SCENE_FAILURE_STORAGE_KEY, '1');
     expect(readSceneFailure()).toBe(false);
     expect(resolveMode(capable)).toMatchObject({
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       reason: 'capable',
     });
   });
@@ -256,23 +268,23 @@ describe('persisted scene failure (crash recovery)', () => {
     writeSceneFailure();
     expect(readSceneFailure()).toBe(true);
     expect(localStorage.getItem(SCENE_FAILURE_STORAGE_KEY)).toBe('true');
-    expect(recommendMode(capable)).toBe('2d');
+    expect(recommendMode(capable)).toBe(ViewMode.TwoD);
     expect(resolveMode(capable)).toMatchObject({
-      mode: '2d',
+      mode: ViewMode.TwoD,
       source: 'auto',
       reason: 'scene-failed',
     });
 
-    writeManualMode('3d');
+    writeManualMode(ViewMode.ThreeD);
     expect(resolveMode(capable)).toMatchObject({
-      mode: '2d',
+      mode: ViewMode.TwoD,
       reason: 'scene-failed',
     });
 
     clearSceneFailure();
     expect(readSceneFailure()).toBe(false);
     expect(resolveMode(capable)).toMatchObject({
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       reason: 'manual',
     });
   });
@@ -287,7 +299,7 @@ describe('persisted scene failure (crash recovery)', () => {
     ];
     for (const profile of profiles) {
       expect(recommendMode(profile)).toBe(
-        capabilityGate(profile) ? '2d' : '3d',
+        capabilityGate(profile) ? ViewMode.TwoD : ViewMode.ThreeD,
       );
     }
   });
@@ -308,7 +320,7 @@ describe('detectCapabilities', () => {
         typeof caps.hardwareConcurrency === 'number',
     ).toBe(true);
     // jsdom's getContext returns null → conservative 2D default.
-    expect(recommendMode(caps)).toBe('2d');
+    expect(recommendMode(caps)).toBe(ViewMode.TwoD);
   });
 
   it('releases the WebGL2 probe context so the real Canvas is not context-starved', () => {

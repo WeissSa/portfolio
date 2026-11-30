@@ -6,8 +6,10 @@ import {
   readReducedMotionOptIn,
   writeReducedMotionOptIn,
 } from '../lib/device-tier';
+import { type AboutWindowId, DetailKind, ViewMode } from '../types/enums';
 
-export type Mode = '2d' | '3d';
+/** Alias kept for callers; the values are the `ViewMode` enum members. */
+export type Mode = ViewMode;
 export type ClimateStatus = 'idle' | 'loading' | 'ready' | 'error';
 export type ClimateSource = 'live' | 'cache' | 'snapshot' | null;
 
@@ -17,19 +19,19 @@ export type ClimateSource = 'live' | 'cache' | 'snapshot' | null;
  * there is never a second flag that can leave two copies of content mounted.
  */
 export type ActiveDetail =
-  | { kind: 'post'; id: string }
-  | { kind: 'project'; id: string }
-  | { kind: 'about' }
-  | { kind: 'climate' };
+  | { kind: DetailKind.Post; id: string }
+  | { kind: DetailKind.Project; id: string }
+  | { kind: DetailKind.About }
+  | { kind: DetailKind.Climate };
 
 /** Post id when the open detail is a book (used for 3D↔DOM highlighting). */
 export function detailPostId(detail: ActiveDetail | null): string | null {
-  return detail?.kind === 'post' ? detail.id : null;
+  return detail?.kind === DetailKind.Post ? detail.id : null;
 }
 
 /** Post id when the open detail is a project case. */
 export function detailProjectId(detail: ActiveDetail | null): string | null {
-  return detail?.kind === 'project' ? detail.id : null;
+  return detail?.kind === DetailKind.Project ? detail.id : null;
 }
 
 export const selectActiveDetail = (state: PortfolioStore) => state.activeDetail;
@@ -38,9 +40,9 @@ export const selectPostDetailId = (state: PortfolioStore) =>
 export const selectProjectDetailId = (state: PortfolioStore) =>
   detailProjectId(state.activeDetail);
 export const selectAboutDetailOpen = (state: PortfolioStore) =>
-  state.activeDetail?.kind === 'about';
+  state.activeDetail?.kind === DetailKind.About;
 export const selectClimateDetailOpen = (state: PortfolioStore) =>
-  state.activeDetail?.kind === 'climate';
+  state.activeDetail?.kind === DetailKind.Climate;
 
 export interface ClimateState {
   status: ClimateStatus;
@@ -54,8 +56,6 @@ export interface ClimateState {
   /** True when an expired localStorage entry was the only data available. */
   isStale: boolean;
 }
-
-export type AboutWindowId = 'bio' | 'now' | 'hobbies' | 'skills' | 'links';
 
 export interface PortfolioStore {
   /**
@@ -219,13 +219,15 @@ const CLEARED_3D_UI = {
 };
 
 export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
-  mode: '2d',
+  mode: ViewMode.TwoD,
   setMode: (mode) => {
-    const leaving3d = get().mode === '3d' && mode === '2d';
+    const leaving3d = get().mode === ViewMode.ThreeD && mode === ViewMode.TwoD;
     if (leaving3d) get().clearSceneHover();
     set((state) => ({
       mode,
-      ...(state.mode === '3d' && mode === '2d' ? CLEARED_3D_UI : {}),
+      ...(state.mode === ViewMode.ThreeD && mode === ViewMode.TwoD
+        ? CLEARED_3D_UI
+        : {}),
     }));
   },
   clear3dSelection: () => {
@@ -243,7 +245,7 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
     get().clearSceneHover();
     set({ activeDetail: null, detailMirrorFocused: false });
   },
-  autoMode: '2d',
+  autoMode: ViewMode.TwoD,
   setAutoMode: (autoMode) => set({ autoMode }),
 
   activeZone: '/',
@@ -254,7 +256,7 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
       // class drops and subsequent views play the cut-in animation. In live
       // 3D the DOM must wait for the camera to settle before swapping zone
       // content (otherwise the room and the column desync mid-flight).
-      const live3d = get().mode === '3d' && get().sceneReady;
+      const live3d = get().mode === ViewMode.ThreeD && get().sceneReady;
       set({
         activeZone,
         hasNavigated: true,

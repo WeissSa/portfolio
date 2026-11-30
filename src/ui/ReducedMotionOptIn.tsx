@@ -6,6 +6,7 @@ import { Button } from '@mantine/core';
 import { UI_COPY } from '../content/ui-copy';
 import { clearManualMode, writeManualMode } from '../lib/device-tier';
 import { usePortfolioStore } from '../state/store';
+import { ViewMode } from '../types/enums';
 
 export function ReducedMotionOptIn() {
   const available = usePortfolioStore((s) => s.reducedMotionOptInAvailable);
@@ -23,10 +24,10 @@ export function ReducedMotionOptIn() {
         setOptIn(next);
         if (!next) {
           clearManualMode();
-          setMode('2d');
+          setMode(ViewMode.TwoD);
         } else {
-          writeManualMode('3d');
-          setMode('3d');
+          writeManualMode(ViewMode.ThreeD);
+          setMode(ViewMode.ThreeD);
         }
       }}
       radius={0}

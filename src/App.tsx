@@ -11,10 +11,11 @@ import {
   type DeviceTier,
 } from './lib/device-tier';
 import { usePrefersReducedMotion } from './lib/a11y';
-import { useDiegeticDetail } from './lib/detail-mode';
+import { DETAIL_RETURN_ID, useDiegeticDetail } from './lib/detail-mode';
 import { useRoute, type Route } from './lib/router';
 import { UI_COPY } from './content/ui-copy';
 import { usePortfolioStore } from './state/store';
+import { DetailKind, ViewMode } from './types/enums';
 import { MainMenu } from './ui/MainMenu';
 import { PointerMenuStrip } from './ui/PointerMenuStrip';
 import { HomeControlButton } from './ui/HomeControlButton';
@@ -79,14 +80,14 @@ export default function App() {
   const activeDetail = usePortfolioStore((s) => s.activeDetail);
   const visibleDetail =
     activeDetail &&
-    (mode === '3d' ||
-      activeDetail.kind === 'post' ||
-      activeDetail.kind === 'project')
+    (mode === ViewMode.ThreeD ||
+      activeDetail.kind === DetailKind.Post ||
+      activeDetail.kind === DetailKind.Project)
       ? activeDetail
       : null;
   const detailOpen = visibleDetail !== null;
   /** True only when WebGL actually drew a frame — never a bare mode flag. */
-  const sceneLive = mode === '3d' && sceneReady;
+  const sceneLive = mode === ViewMode.ThreeD && sceneReady;
   /**
    * Round 6 (owner): a zone change must read old UI → NOTHING → new UI. The
    * outgoing zone disappears while the camera flies; the incoming zone mounts
@@ -119,9 +120,10 @@ export default function App() {
   /** Transient "no scene" signal (not the sticky crash flag). */
   const [sceneUnavailable, setSceneUnavailable] = useState(false);
   useEffect(() => {
-    if (mode === '3d') setSceneVisited(true);
+    if (mode === ViewMode.ThreeD) setSceneVisited(true);
   }, [mode]);
-  const sceneMounted = mode === '3d' || (sceneVisited && tier === 'desktop');
+  const sceneMounted =
+    mode === ViewMode.ThreeD || (sceneVisited && tier === 'desktop');
 
   // If the optional 3D layer ever throws, contain it: force the authoritative
   // 2D shell, clear the manual override AND persist a failure signal, so neither
@@ -129,8 +131,8 @@ export default function App() {
   const handleSceneError = useCallback(() => {
     writeSceneFailure();
     clearManualMode();
-    setAutoMode('2d');
-    setMode('2d');
+    setAutoMode(ViewMode.TwoD);
+    setMode(ViewMode.TwoD);
     setSceneUnavailable(true);
   }, [setAutoMode, setMode]);
 
@@ -139,14 +141,14 @@ export default function App() {
   // clean full-width 2D after a generous grace period, WITHOUT writing the
   // sticky crash flag (a slow first compile must not permanently disable 3D).
   useEffect(() => {
-    if (mode !== '3d' || sceneReady) {
-      if (mode === '3d') setSceneUnavailable(false);
+    if (mode !== ViewMode.ThreeD || sceneReady) {
+      if (mode === ViewMode.ThreeD) setSceneUnavailable(false);
       return;
     }
     const timer = setTimeout(() => {
       if (!usePortfolioStore.getState().sceneReady) {
         setSceneUnavailable(true);
-        setMode('2d');
+        setMode(ViewMode.TwoD);
       }
     }, 6000);
     return () => clearTimeout(timer);
@@ -182,7 +184,7 @@ export default function App() {
       return;
     }
     climateDeepLinkUsed.current = true;
-    openDetail({ kind: 'climate' });
+    openDetail({ kind: DetailKind.Climate });
   }, [route, openDetail]);
 
   useEffect(() => {
@@ -190,7 +192,7 @@ export default function App() {
     // already flipped it to false in the same commit, so a closure value would
     // be stale and swap the column one frame early (the old desync bug).
     const state = usePortfolioStore.getState();
-    const live = state.mode === '3d' && state.sceneReady;
+    const live = state.mode === ViewMode.ThreeD && state.sceneReady;
     if (!live || state.cameraSettled) {
       setDisplayRoute(route);
       // Arrival focus (round 6): keyboard users land in the new zone panel.
@@ -216,7 +218,7 @@ export default function App() {
       optInAvailable &&
         reducedMotionOptIn &&
         decision.reason === 'reduced-motion'
-        ? '3d'
+        ? ViewMode.ThreeD
         : decision.mode,
     );
     // The toggle uses the ungated recommendation to decide whether 3D is even
@@ -238,7 +240,7 @@ export default function App() {
       <div
         className={`min-h-screen bg-p5-black text-white${
           hasNavigated ? '' : ' app-initial'
-        }${mode === '3d' ? ' app-3d' : ''}${
+        }${mode === ViewMode.ThreeD ? ' app-3d' : ''}${
           pointerFine ? ' app-fine-pointer' : ''
         }${static3d ? ' app-static-3d' : ''}${
           sceneLive ? ' app-scene-live' : ''
@@ -251,7 +253,7 @@ export default function App() {
           {UI_COPY.skipToContent}
         </a>
 
-        {sceneUnavailable && mode === '2d' && (
+        {sceneUnavailable && mode === ViewMode.TwoD && (
           <p className="scene-unavailable-notice" role="status">
             {UI_COPY.viewUnavailable}
           </p>
@@ -276,7 +278,7 @@ export default function App() {
           The boundary keeps a Canvas-creation failure from unmounting the root. */}
         {sceneMounted && (
           <SceneErrorBoundary onError={handleSceneError}>
-            <SceneLayer quality={tier} active={mode === '3d'} />
+            <SceneLayer quality={tier} active={mode === ViewMode.ThreeD} />
           </SceneErrorBoundary>
         )}
 
@@ -291,7 +293,7 @@ export default function App() {
             panel without a wrap-around hack. Absent in fallback modes. */}
         {diegeticDetail && (
           <button
-            id="detail-return"
+            id={DETAIL_RETURN_ID}
             type="button"
             tabIndex={-1}
             aria-label={UI_COPY.backToRoom}

@@ -3,6 +3,7 @@
  * <Canvas> throws while mounting, React must not unmount the authoritative 2D
  * shell, and a persisted "3d" override must not make every reload crash.
  */
+import { ViewMode } from '../src/types/enums';
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -35,8 +36,8 @@ describe('SceneLayer error boundary', () => {
   beforeEach(() => {
     window.location.hash = '';
     usePortfolioStore.setState({
-      mode: '2d',
-      autoMode: '3d',
+      mode: ViewMode.TwoD,
+      autoMode: ViewMode.ThreeD,
       activeZone: '/',
       hasNavigated: false,
     });
@@ -46,23 +47,23 @@ describe('SceneLayer error boundary', () => {
     // React reports caught boundary errors via console.error; silence it.
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      localStorage.setItem(MODE_STORAGE_KEY, '3d');
+      localStorage.setItem(MODE_STORAGE_KEY, ViewMode.ThreeD);
       render(<App />);
 
       // jsdom has no WebGL2, so App's gate keeps 2D on mount. Flip to 3D
       // afterwards to force the stubbed SceneLayer to mount and throw.
       act(() => {
-        usePortfolioStore.setState({ mode: '3d' });
+        usePortfolioStore.setState({ mode: ViewMode.ThreeD });
       });
 
-      expect(usePortfolioStore.getState().mode).toBe('2d');
+      expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
       expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
       // "Auto" cannot re-arm the crash: the recommendation is now 2D and the
       // persisted failure signal survives a reload (resolveMode is pure+storage).
-      expect(usePortfolioStore.getState().autoMode).toBe('2d');
+      expect(usePortfolioStore.getState().autoMode).toBe(ViewMode.TwoD);
       expect(localStorage.getItem(SCENE_FAILURE_STORAGE_KEY)).toBe('true');
       expect(resolveMode(capable)).toMatchObject({
-        mode: '2d',
+        mode: ViewMode.TwoD,
         reason: 'scene-failed',
       });
       // The entire 2D root (menu + zone heading) is still usable.

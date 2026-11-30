@@ -10,10 +10,14 @@
  * disagree about which surface owns the detail.
  */
 import { usePortfolioStore } from '../state/store';
+import { ViewMode } from '../types/enums';
 import { usePrefersReducedMotion } from './a11y';
 
+/** The single sr-only focus proxy for a picked 3D object (DOM id). */
+export const DETAIL_RETURN_ID = 'detail-return';
+
 export interface DetailModeInput {
-  mode: '2d' | '3d';
+  mode: ViewMode;
   sceneReady: boolean;
   pointerFine: boolean;
   prefersReducedMotion: boolean;
@@ -26,7 +30,12 @@ export function isDiegeticDetail({
   pointerFine,
   prefersReducedMotion,
 }: DetailModeInput): boolean {
-  return mode === '3d' && sceneReady && pointerFine && !prefersReducedMotion;
+  return (
+    mode === ViewMode.ThreeD &&
+    sceneReady &&
+    pointerFine &&
+    !prefersReducedMotion
+  );
 }
 
 export function useDiegeticDetail(): boolean {
@@ -50,7 +59,7 @@ export function useDiegeticDetail(): boolean {
  */
 export function focusDetailTrigger(): void {
   if (typeof document === 'undefined') return;
-  const trigger = document.getElementById('detail-return');
+  const trigger = document.getElementById(DETAIL_RETURN_ID);
   if (trigger && typeof trigger.focus === 'function') {
     trigger.focus({ preventScroll: true });
   }

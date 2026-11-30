@@ -1,3 +1,4 @@
+import { ViewMode, DetailKind, DetailSurface } from '../src/types/enums';
 import { DetailOverlay } from '../src/ui/DetailOverlay';
 /**
  * Unified detail panel contract (UX fix pass 2026-11-25, reverses polish(c)).
@@ -20,7 +21,7 @@ import { usePortfolioStore, detailPostId } from '../src/state/store';
 /** Fine-pointer LIVE 3D — the only mode with a camera detail close-up. */
 function live3d(): void {
   usePortfolioStore.setState({
-    mode: '3d',
+    mode: ViewMode.ThreeD,
     sceneReady: true,
     pointerFine: true,
   });
@@ -40,7 +41,7 @@ function installTrigger(): HTMLButtonElement {
 beforeEach(() => {
   usePortfolioStore.setState({
     activeDetail: null,
-    mode: '2d',
+    mode: ViewMode.TwoD,
     sceneReady: false,
     pointerFine: false,
     detailMirrorFocused: false,
@@ -51,7 +52,7 @@ beforeEach(() => {
 
 describe('isDiegeticDetail (camera-closeup gate only)', () => {
   const base = {
-    mode: '3d' as const,
+    mode: ViewMode.ThreeD as const,
     sceneReady: true,
     pointerFine: true,
     prefersReducedMotion: false,
@@ -62,7 +63,7 @@ describe('isDiegeticDetail (camera-closeup gate only)', () => {
   });
 
   it('is false in every non-picking fallback', () => {
-    expect(isDiegeticDetail({ ...base, mode: '2d' })).toBe(false);
+    expect(isDiegeticDetail({ ...base, mode: ViewMode.TwoD })).toBe(false);
     expect(isDiegeticDetail({ ...base, sceneReady: false })).toBe(false);
     expect(isDiegeticDetail({ ...base, pointerFine: false })).toBe(false);
     expect(isDiegeticDetail({ ...base, prefersReducedMotion: true })).toBe(
@@ -77,7 +78,7 @@ describe('one visible, readable panel in live 3D', () => {
     installTrigger();
     live3d();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(post) },
+      activeDetail: { kind: DetailKind.Post, id: postId(post) },
     });
     renderWithProviders(<DetailOverlay />);
 
@@ -86,7 +87,7 @@ describe('one visible, readable panel in live 3D', () => {
     });
     expect(dialog).toHaveClass('detail-mirror');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(dialog).toHaveAttribute('data-detail-surface', 'book');
+    expect(dialog).toHaveAttribute('data-detail-surface', DetailSurface.Book);
     expect(dialog).toHaveTextContent(post.title);
     expect(dialog.querySelector('.detail-mirror__body')).not.toBeNull();
     // No separate Mantine modal / dual code path.
@@ -104,7 +105,7 @@ describe('one visible, readable panel in live 3D', () => {
     installTrigger();
     live3d();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(post) },
+      activeDetail: { kind: DetailKind.Post, id: postId(post) },
     });
     renderWithProviders(<DetailOverlay />);
     const dialog = await screen.findByRole('dialog');
@@ -125,7 +126,7 @@ describe('one visible, readable panel in live 3D', () => {
     const trigger = installTrigger();
     live3d();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(post) },
+      activeDetail: { kind: DetailKind.Post, id: postId(post) },
     });
     renderWithProviders(<DetailOverlay />);
     await screen.findByRole('dialog');
@@ -141,30 +142,30 @@ describe('one visible, readable panel in live 3D', () => {
     installTrigger();
     live3d();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: postId(project) },
+      activeDetail: { kind: DetailKind.Project, id: postId(project) },
     });
     const caseView = renderWithProviders(<DetailOverlay />);
     expect(await screen.findByRole('dialog')).toHaveAttribute(
       'data-detail-surface',
-      'case',
+      DetailSurface.Case,
     );
     expect(document.querySelector('.project-detail-overlay')).toBeNull();
     caseView.unmount();
 
-    usePortfolioStore.setState({ activeDetail: { kind: 'about' } });
+    usePortfolioStore.setState({ activeDetail: { kind: DetailKind.About } });
     const crtView = renderWithProviders(<DetailOverlay />);
     expect(await screen.findByRole('dialog')).toHaveAttribute(
       'data-detail-surface',
-      'monitor',
+      DetailSurface.Monitor,
     );
     expect(document.querySelector('.desktop-zoom')).toBeNull();
     crtView.unmount();
 
-    usePortfolioStore.setState({ activeDetail: { kind: 'climate' } });
+    usePortfolioStore.setState({ activeDetail: { kind: DetailKind.Climate } });
     const projectorView = renderWithProviders(<DetailOverlay />);
     expect(await screen.findByRole('dialog')).toHaveAttribute(
       'data-detail-surface',
-      'projector',
+      DetailSurface.Projector,
     );
     expect(document.querySelector('.climate-projector-overlay')).toBeNull();
     projectorView.unmount();
@@ -173,16 +174,20 @@ describe('one visible, readable panel in live 3D', () => {
 
 describe('the SAME panel in every non-picking fallback', () => {
   const fallbacks: readonly [string, () => void][] = [
-    ['2D', () => usePortfolioStore.setState({ mode: '2d' })],
+    ['2D', () => usePortfolioStore.setState({ mode: ViewMode.TwoD })],
     [
       'live 3D before the first frame',
-      () => usePortfolioStore.setState({ mode: '3d', sceneReady: false }),
+      () =>
+        usePortfolioStore.setState({
+          mode: ViewMode.ThreeD,
+          sceneReady: false,
+        }),
     ],
     [
       'coarse-pointer 3D',
       () =>
         usePortfolioStore.setState({
-          mode: '3d',
+          mode: ViewMode.ThreeD,
           sceneReady: true,
           pointerFine: false,
         }),
@@ -194,7 +199,7 @@ describe('the SAME panel in every non-picking fallback', () => {
       const post = POSTS[0]!;
       apply();
       usePortfolioStore.setState({
-        activeDetail: { kind: 'post', id: postId(post) },
+        activeDetail: { kind: DetailKind.Post, id: postId(post) },
       });
       renderWithProviders(<DetailOverlay />);
 
@@ -225,7 +230,7 @@ describe('the SAME panel in every non-picking fallback', () => {
       const post = POSTS[0]!;
       live3d();
       usePortfolioStore.setState({
-        activeDetail: { kind: 'post', id: postId(post) },
+        activeDetail: { kind: DetailKind.Post, id: postId(post) },
       });
       renderWithProviders(<DetailOverlay />);
       const dialog = await screen.findByRole('dialog', {
@@ -242,8 +247,8 @@ describe('the SAME panel in every non-picking fallback', () => {
   it('case and projector fallbacks share it too', async () => {
     const project = PROJECTS[0]!;
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: postId(project) },
-      mode: '2d',
+      activeDetail: { kind: DetailKind.Project, id: postId(project) },
+      mode: ViewMode.TwoD,
     });
     renderWithProviders(<DetailOverlay />);
     expect(await screen.findByRole('dialog')).toHaveAttribute(
@@ -258,7 +263,7 @@ describe('mirror focus state is 3D-only state', () => {
   it('is cleared when leaving 3D', () => {
     live3d();
     act(() => usePortfolioStore.getState().setDetailMirrorFocused(true));
-    act(() => usePortfolioStore.getState().setMode('2d'));
+    act(() => usePortfolioStore.getState().setMode(ViewMode.TwoD));
     expect(usePortfolioStore.getState().detailMirrorFocused).toBe(false);
   });
 });
@@ -269,7 +274,7 @@ describe('live ↔ fallback handover while a detail is open', () => {
     const post = POSTS[0]!;
     live3d();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(post) },
+      activeDetail: { kind: DetailKind.Post, id: postId(post) },
     });
     const view = renderWithProviders(<DetailOverlay />);
 
@@ -278,7 +283,7 @@ describe('live ↔ fallback handover while a detail is open', () => {
     });
     expect(panel).toHaveClass('detail-mirror');
 
-    act(() => usePortfolioStore.setState({ mode: '2d' }));
+    act(() => usePortfolioStore.setState({ mode: ViewMode.TwoD }));
     const samePanel = await screen.findByRole('dialog', {
       name: new RegExp(post.title),
     });

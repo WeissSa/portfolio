@@ -23,6 +23,7 @@ import {
 import { useDeferredDispose } from '../../lib/deferred-dispose';
 import { focusDetailTrigger } from '../../lib/detail-mode';
 import { selectPostDetailId, usePortfolioStore } from '../../state/store';
+import { DetailKind } from '../../types/enums';
 import {
   bookAtlasRows,
   createLibraryBooks,
@@ -163,7 +164,7 @@ export function LibraryZone({ cells, materials }: LibraryZoneProps) {
     if (book) {
       // Pointer pick: focus the sr-only DOM proxy so F2 can restore focus.
       focusDetailTrigger();
-      openDetail({ kind: 'post', id: book.id });
+      openDetail({ kind: DetailKind.Post, id: book.id });
     }
   };
 

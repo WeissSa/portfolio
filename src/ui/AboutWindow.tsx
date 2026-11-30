@@ -3,8 +3,14 @@
  */
 import { Button } from '@mantine/core';
 import { useFocusTrap } from '../lib/a11y';
-import { usePortfolioStore, type AboutWindowId } from '../state/store';
+import { usePortfolioStore } from '../state/store';
+import { AboutWindowId } from '../types/enums';
 import { AboutWindowBody } from './AboutWindowBody';
+
+/** The two id templates for an About window and its desktop icon. */
+export const aboutIconId = (id: AboutWindowId): string => `about-icon-${id}`;
+export const aboutWindowId = (id: AboutWindowId): string =>
+  `about-window-${id}`;
 
 export interface WindowSpec {
   id: AboutWindowId;
@@ -20,9 +26,9 @@ export function focusAfterClose(closedId: AboutWindowId): void {
   const remaining = usePortfolioStore.getState().openWindows;
   if (remaining.length > 0) {
     const top = remaining[remaining.length - 1]!;
-    document.getElementById(`about-window-${top}`)?.focus();
+    document.getElementById(aboutWindowId(top))?.focus();
   } else {
-    document.getElementById(`about-icon-${closedId}`)?.focus();
+    document.getElementById(aboutIconId(closedId))?.focus();
   }
 }
 
@@ -50,7 +56,7 @@ export function AboutWindow({
   return (
     <div
       ref={trapRef}
-      id={`about-window-${spec.id}`}
+      id={aboutWindowId(spec.id)}
       role="dialog"
       aria-label={`${spec.label} window`}
       tabIndex={-1}

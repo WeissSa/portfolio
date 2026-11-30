@@ -12,6 +12,7 @@ import { Button } from '@mantine/core';
 import { UI_COPY } from '../content/ui-copy';
 import { clearManualMode, writeManualMode } from '../lib/device-tier';
 import { usePortfolioStore, type Mode } from '../state/store';
+import { ViewMode } from '../types/enums';
 import { ReducedMotionOptIn } from './ReducedMotionOptIn';
 
 export function ModeToggle() {
@@ -23,11 +24,12 @@ export function ModeToggle() {
   );
   // detectCapabilities() → recommendMode(): '2d' whenever any gate trips, so
   // this doubles as the "is 3D safe on this device?" flag.
-  const canUse3d = autoMode === '3d';
+  const canUse3d = autoMode === ViewMode.ThreeD;
 
   const toggle3d = useCallback(() => {
     if (!canUse3d) return;
-    const next: Mode = mode === '3d' ? '2d' : '3d';
+    const next: Mode =
+      mode === ViewMode.ThreeD ? ViewMode.TwoD : ViewMode.ThreeD;
     writeManualMode(next);
     setMode(next);
   }, [canUse3d, mode, setMode]);
@@ -53,7 +55,7 @@ export function ModeToggle() {
         <Button
           type="button"
           aria-label={UI_COPY.view3d}
-          aria-pressed={mode === '3d'}
+          aria-pressed={mode === ViewMode.ThreeD}
           aria-describedby={canUse3d ? undefined : 'mode-3d-unavailable'}
           disabled={!canUse3d}
           title={
@@ -85,7 +87,7 @@ export function ModeToggle() {
       )}
       <span className="sr-only" role="status" aria-live="polite">
         {UI_COPY.modeEnabled(
-          mode === '3d' ? UI_COPY.view3d : UI_COPY.viewStandard,
+          mode === ViewMode.ThreeD ? UI_COPY.view3d : UI_COPY.viewStandard,
         )}
       </span>
     </>

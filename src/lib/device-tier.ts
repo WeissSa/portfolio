@@ -20,6 +20,7 @@
  * upgrades in a post-paint effect (§4.5) — 2D-first streaming is unchanged.
  */
 import type { Mode } from '../state/store';
+import { ViewMode } from '../types/enums';
 
 export type DeviceTier = 'desktop' | 'mobile' | 'low';
 export type PointerType = 'fine' | 'coarse' | 'none';
@@ -124,7 +125,9 @@ export function classifyTier(caps: DeviceCapabilities): DeviceTier {
  * authoritative decision can never disagree about what this device supports.
  */
 export function recommendMode(caps: DeviceCapabilities): Mode {
-  return capabilityGate(caps) || readSceneFailure() ? '2d' : '3d';
+  return capabilityGate(caps) || readSceneFailure()
+    ? ViewMode.TwoD
+    : ViewMode.ThreeD;
 }
 
 /** Read the persisted manual override. Returns null when none/invalid. */
@@ -132,7 +135,10 @@ export function readManualMode(): Mode | null {
   try {
     if (typeof localStorage === 'undefined') return null;
     const raw = localStorage.getItem(MODE_STORAGE_KEY);
-    return raw === '2d' || raw === '3d' ? raw : null;
+    // Accept only the exact persisted strings, via the enum values.
+    if (raw === ViewMode.TwoD) return ViewMode.TwoD;
+    if (raw === ViewMode.ThreeD) return ViewMode.ThreeD;
+    return null;
   } catch {
     // Storage can be blocked (Safari private mode, embedding); treat as auto.
     return null;
@@ -220,18 +226,23 @@ export function resolveMode(caps: DeviceCapabilities): ModeDecision {
   const tier = classifyTier(caps);
   const gate = capabilityGate(caps, tier);
   if (gate) {
-    return { mode: '2d', tier, source: 'auto', reason: gate };
+    return { mode: ViewMode.TwoD, tier, source: 'auto', reason: gate };
   }
   // Crash recovery is as authoritative as a hardware gate: a device that
   // passed detection but failed to create a Canvas must not retry on reload.
   if (readSceneFailure()) {
-    return { mode: '2d', tier, source: 'auto', reason: 'scene-failed' };
+    return {
+      mode: ViewMode.TwoD,
+      tier,
+      source: 'auto',
+      reason: 'scene-failed',
+    };
   }
   const manual = readManualMode();
   if (manual) {
     return { mode: manual, tier, source: 'manual', reason: 'manual' };
   }
-  return { mode: '3d', tier, source: 'auto', reason: 'capable' };
+  return { mode: ViewMode.ThreeD, tier, source: 'auto', reason: 'capable' };
 }
 
 function matches(query: string): boolean {

@@ -5,6 +5,7 @@
  * keyboard-operable DOM equivalent. R3F tests are structural only — no pixel
  * verification (appearance needs a real browser screenshot review).
  */
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +41,7 @@ beforeEach(() => {
   window.location.hash = '#/projects';
   usePortfolioStore.setState({
     activeDetail: null,
-    mode: '2d',
+    mode: ViewMode.TwoD,
     hoveredPostId: null,
     hoveredProjectId: null,
   });
@@ -130,7 +131,9 @@ describe('R3F case zone (headless, structural)', () => {
     expect(group.position.y).toBeCloseTo(lidPart.position![1], 6);
 
     act(() =>
-      usePortfolioStore.getState().openDetail({ kind: 'project', id: firstId }),
+      usePortfolioStore
+        .getState()
+        .openDetail({ kind: DetailKind.Project, id: firstId }),
     );
     await renderer.advanceFrames(20, 0.05);
     // Selected: the lid has lifted and hinged toward its open pose.
@@ -174,7 +177,7 @@ describe('R3F case zone (headless, structural)', () => {
 describe('shared project detail dialog', () => {
   it('renders the selected project with repo link and accessible tags', async () => {
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: postId(publicProject) },
+      activeDetail: { kind: DetailKind.Project, id: postId(publicProject) },
     });
     renderProjects();
 
@@ -205,7 +208,7 @@ describe('shared project detail dialog', () => {
 
   it('titles the dialog with one valid h2 (title prop, no nested headings)', async () => {
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: postId(publicProject) },
+      activeDetail: { kind: DetailKind.Project, id: postId(publicProject) },
     });
     renderProjects();
 
@@ -228,10 +231,12 @@ describe('shared project detail dialog', () => {
 
   it('only one modal dialog can own the screen', async () => {
     usePortfolioStore.setState({
-      activeDetail: { kind: 'post', id: postId(PROJECTS[1]!) },
+      activeDetail: { kind: DetailKind.Post, id: postId(PROJECTS[1]!) },
     });
     act(() =>
-      usePortfolioStore.getState().openDetail({ kind: 'project', id: firstId }),
+      usePortfolioStore
+        .getState()
+        .openDetail({ kind: DetailKind.Project, id: firstId }),
     );
     const state = usePortfolioStore.getState();
     expect(detailProjectId(state.activeDetail)).toBe(firstId);
@@ -243,7 +248,7 @@ describe('shared project detail dialog', () => {
     document.body.appendChild(opener);
     opener.focus();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: firstId },
+      activeDetail: { kind: DetailKind.Project, id: firstId },
     });
     renderProjects();
 
@@ -266,7 +271,7 @@ describe('shared project detail dialog', () => {
   it('closes on the close button and on backdrop click', async () => {
     const user = userEvent.setup();
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: firstId },
+      activeDetail: { kind: DetailKind.Project, id: firstId },
     });
     renderProjects();
 
@@ -284,7 +289,9 @@ describe('shared project detail dialog', () => {
 
     // Reopen via the store, then dismiss through the backdrop.
     act(() =>
-      usePortfolioStore.getState().openDetail({ kind: 'project', id: firstId }),
+      usePortfolioStore
+        .getState()
+        .openDetail({ kind: DetailKind.Project, id: firstId }),
     );
     const backdrop = document.querySelector(
       '.detail-panel-scrim',
@@ -301,15 +308,15 @@ describe('shared project detail dialog', () => {
     renderProjects();
     act(() => {
       usePortfolioStore.setState({
-        activeDetail: { kind: 'project', id: firstId },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Project, id: firstId },
+        mode: ViewMode.ThreeD,
       });
     });
     expect(
       screen.getByRole('dialog', { name: new RegExp(first.title) }),
     ).toBeInTheDocument();
 
-    act(() => usePortfolioStore.getState().setMode('2d'));
+    act(() => usePortfolioStore.getState().setMode(ViewMode.TwoD));
     expect(
       detailProjectId(usePortfolioStore.getState().activeDetail),
     ).toBeNull();
@@ -346,7 +353,7 @@ describe('keyboard-operable DOM equivalent (unchanged)', () => {
     // ONE surface: the project shelf is not mounted behind its detail.
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'project', id: firstId },
+        activeDetail: { kind: DetailKind.Project, id: firstId },
         hoveredProjectId: null,
       }),
     );
@@ -375,8 +382,8 @@ describe('UX fix: no painted case card in the room', () => {
   beforeEach(() => {
     materials = createRoomMaterials({});
     usePortfolioStore.setState({
-      activeDetail: { kind: 'project', id: firstId },
-      mode: '3d',
+      activeDetail: { kind: DetailKind.Project, id: firstId },
+      mode: ViewMode.ThreeD,
       sceneReady: true,
       pointerFine: true,
     });

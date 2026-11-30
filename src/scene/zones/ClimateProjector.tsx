@@ -41,6 +41,7 @@ import { focusDetailTrigger } from '../../lib/detail-mode';
 import { PROJECTED_PANEL, projectedStripBounds } from '../diegetic';
 import { DESIGN_TOKENS } from '../../styles/design-tokens';
 import { usePortfolioStore } from '../../state/store';
+import { DetailKind } from '../../types/enums';
 import type { RoomMaterials } from '../art/materials';
 
 export const PROJECTOR_TEXTURE_WIDTH = 1024;
@@ -281,7 +282,7 @@ export function ClimateProjector({
     // readable detail is the single DOM panel this opens (no painted INFO copy,
     // no second dialog).
     focusDetailTrigger();
-    openDetail({ kind: 'climate' });
+    openDetail({ kind: DetailKind.Climate });
   };
   const onPointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();

@@ -7,6 +7,7 @@
  */
 import type { DeviceTier } from '../lib/device-tier';
 import type { Route } from '../lib/router';
+import { DetailSurface } from '../types/enums';
 import { CLIMATE_VIEWPOINT_DATA, HOME_VIEWPOINT_DATA } from './diegetic';
 import {
   DESK_TOP_HEIGHT,
@@ -133,9 +134,6 @@ export const CASE_VIEWPOINT: ZoneViewpoint = {
   ],
 };
 
-/** Which in-world detail owns the camera (fine-pointer live 3D only). */
-export type DetailKind = 'book' | 'case' | 'monitor' | 'projector';
-
 export interface ViewpointOptions {
   /** True when the viewport is taller than wide (mobile portrait). */
   portrait?: boolean;
@@ -187,12 +185,12 @@ export function getCameraViewpoint(
   route: Route,
   desktopOpen: boolean,
   options: ViewpointOptions = {},
-  detail: DetailKind | null = null,
+  detail: DetailSurface | null = null,
 ): ZoneViewpoint {
   const base =
-    detail === 'book'
+    detail === DetailSurface.Book
       ? BOOK_VIEWPOINT
-      : detail === 'case'
+      : detail === DetailSurface.Case
         ? CASE_VIEWPOINT
         : desktopOpen
           ? MONITOR_VIEWPOINT

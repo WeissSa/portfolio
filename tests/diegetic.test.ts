@@ -3,6 +3,7 @@
  * contracts. Pure framing math is measured with the SAME camera as Room.tsx;
  * pixel-level occlusion is asserted in scripts/qa/diegetic.spec.ts.
  */
+import { ViewMode } from '../src/types/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '../src/lib/router';
 import {
@@ -205,9 +206,9 @@ describe('bidirectional DOM ↔ in-world sync', () => {
     usePortfolioStore.setState({
       menuFocusRoute: '/about',
       menuHoverRoute: '/',
-      mode: '3d',
+      mode: ViewMode.ThreeD,
     });
-    usePortfolioStore.getState().setMode('2d');
+    usePortfolioStore.getState().setMode(ViewMode.TwoD);
     expect(usePortfolioStore.getState().menuFocusRoute).toBeNull();
     expect(usePortfolioStore.getState().menuHoverRoute).toBeNull();
   });
@@ -215,12 +216,14 @@ describe('bidirectional DOM ↔ in-world sync', () => {
 
 describe('diegetic HOME affordance (round-3 review)', () => {
   it('is always available in pointer-driven zones, never in 2D/home', () => {
-    expect(homeControlVisible('3d', '/experience', true)).toBe(true);
-    expect(homeControlVisible('3d', '/projects', true)).toBe(true);
-    expect(homeControlVisible('3d', '/climate', true)).toBe(true);
-    expect(homeControlVisible('3d', '/', true)).toBe(false); // plaque is HOME
-    expect(homeControlVisible('2d', '/experience', true)).toBe(false);
-    expect(homeControlVisible('3d', '/experience', false)).toBe(false);
+    expect(homeControlVisible(ViewMode.ThreeD, '/experience', true)).toBe(true);
+    expect(homeControlVisible(ViewMode.ThreeD, '/projects', true)).toBe(true);
+    expect(homeControlVisible(ViewMode.ThreeD, '/climate', true)).toBe(true);
+    expect(homeControlVisible(ViewMode.ThreeD, '/', true)).toBe(false); // plaque is HOME
+    expect(homeControlVisible(ViewMode.TwoD, '/experience', true)).toBe(false);
+    expect(homeControlVisible(ViewMode.ThreeD, '/experience', false)).toBe(
+      false,
+    );
   });
 });
 

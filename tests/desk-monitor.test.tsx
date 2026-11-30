@@ -5,6 +5,7 @@
  * 2D `#/about` stays authoritative. No pixel verification — appearance needs a
  * real browser (§6 screenshot review).
  */
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +30,7 @@ beforeEach(() => {
   window.location.hash = '#/';
   usePortfolioStore.setState({
     activeDetail: null,
-    mode: '2d',
+    mode: ViewMode.TwoD,
     hoveredPostId: null,
     openWindows: [],
   });
@@ -40,8 +41,8 @@ function openZoom() {
   render(<App />);
   act(() => {
     usePortfolioStore.setState({
-      activeDetail: { kind: 'about' },
-      mode: '3d',
+      activeDetail: { kind: DetailKind.About },
+      mode: ViewMode.ThreeD,
       openWindows: [],
     });
   });
@@ -164,8 +165,8 @@ describe('2D About stays authoritative', () => {
     render(<App />);
     act(() => {
       usePortfolioStore.setState({
-        activeDetail: { kind: 'about' },
-        mode: '2d',
+        activeDetail: { kind: DetailKind.About },
+        mode: ViewMode.TwoD,
       });
     });
 
@@ -187,8 +188,8 @@ describe('UX fix: no clipped painted CRT plane', () => {
     try {
       act(() =>
         usePortfolioStore.setState({
-          activeDetail: { kind: 'about' },
-          mode: '3d',
+          activeDetail: { kind: DetailKind.About },
+          mode: ViewMode.ThreeD,
           sceneReady: true,
           pointerFine: true,
         }),

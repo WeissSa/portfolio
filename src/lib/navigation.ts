@@ -9,6 +9,7 @@
  * hashchange event would fire to clear it).
  */
 import { usePortfolioStore } from '../state/store';
+import { ViewMode } from '../types/enums';
 import { navigate, type Route } from './router';
 import type { Mode } from '../state/store';
 
@@ -22,7 +23,7 @@ export function homeControlVisible(
   zone: Route,
   pointerFine: boolean,
 ): boolean {
-  return mode === '3d' && pointerFine && zone !== '/';
+  return mode === ViewMode.ThreeD && pointerFine && zone !== '/';
 }
 
 export function navigateAndCloseDetail(route: Route): void {

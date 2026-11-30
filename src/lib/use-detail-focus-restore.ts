@@ -4,6 +4,7 @@
  */
 import { useEffect } from 'react';
 import { usePortfolioStore } from '../state/store';
+import { DETAIL_RETURN_ID } from './detail-mode';
 
 /**
  * Remember the opener while focus is still outside the panel, then restore it
@@ -20,7 +21,7 @@ export function useDetailFocusRestore(): void {
       // Un-mount happens in this commit; restore on the next microtask so the
       // trigger is definitely back in the tab order.
       queueMicrotask(() => {
-        const trigger = document.getElementById('detail-return');
+        const trigger = document.getElementById(DETAIL_RETURN_ID);
         const target =
           saved &&
           saved.isConnected &&

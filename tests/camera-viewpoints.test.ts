@@ -3,6 +3,7 @@
  * tested without a WebGL context. Viewpoints must be distinct, finite and
  * derived from the same furniture placement used to build the room.
  */
+import { DetailSurface } from '../src/types/enums';
 import { describe, expect, it } from 'vitest';
 import type { Route } from '../src/lib/router';
 import {
@@ -196,13 +197,13 @@ describe('in-world detail close-ups (polish(c))', () => {
   });
 
   it('selects the detail viewpoint only when a detail is open', () => {
-    expect(getCameraViewpoint('/experience', false, {}, 'book')).toBe(
-      BOOK_VIEWPOINT,
-    );
-    expect(getCameraViewpoint('/projects', false, {}, 'case')).toBe(
+    expect(
+      getCameraViewpoint('/experience', false, {}, DetailSurface.Book),
+    ).toBe(BOOK_VIEWPOINT);
+    expect(getCameraViewpoint('/projects', false, {}, DetailSurface.Case)).toBe(
       CASE_VIEWPOINT,
     );
-    expect(getCameraViewpoint('/about', true, {}, 'monitor')).toBe(
+    expect(getCameraViewpoint('/about', true, {}, DetailSurface.Monitor)).toBe(
       MONITOR_VIEWPOINT,
     );
     // No detail → the zone framing is untouched.

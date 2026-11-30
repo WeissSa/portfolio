@@ -23,6 +23,7 @@ import { PROJECTS, postId } from '../../content/posts';
 import { focusDetailTrigger } from '../../lib/detail-mode';
 import { PickableEdges, pickAffordance, useZoneSpotlight } from '../affordance';
 import { selectProjectDetailId, usePortfolioStore } from '../../state/store';
+import { DetailKind } from '../../types/enums';
 import type { RoomPart } from '../art/geometry';
 import type { RoomMaterials } from '../art/materials';
 
@@ -125,7 +126,7 @@ export function ProjectCases({ cases, materials }: ProjectCasesProps) {
     const id = pick(index);
     if (id) {
       focusDetailTrigger();
-      openDetail({ kind: 'project', id });
+      openDetail({ kind: DetailKind.Project, id });
     }
   };
   const onPointerOver =

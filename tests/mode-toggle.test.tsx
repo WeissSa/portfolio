@@ -3,6 +3,7 @@
  * native buttons, aria-pressed state, persisted override, polite live
  * announcement, an "Auto" recovery option and a capability-gated 3D option.
  */
+import { ViewMode } from '../src/types/enums';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from './helpers';
 import userEvent from '@testing-library/user-event';
@@ -19,7 +20,10 @@ import { ModeToggle } from '../src/ui/ModeToggle';
 describe('ModeToggle', () => {
   beforeEach(() => {
     // Capable device by default so the 3D option is offered.
-    usePortfolioStore.setState({ mode: '2d', autoMode: '3d' });
+    usePortfolioStore.setState({
+      mode: ViewMode.TwoD,
+      autoMode: ViewMode.ThreeD,
+    });
   });
 
   it('is a keyboard-operable pressed button that starts in 2D', async () => {
@@ -32,15 +36,15 @@ describe('ModeToggle', () => {
 
     button.focus();
     await user.keyboard('{Enter}');
-    expect(usePortfolioStore.getState().mode).toBe('3d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD);
     expect(button).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('3D view on')).toBeInTheDocument();
-    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe('3d');
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe(ViewMode.ThreeD);
 
     await user.keyboard(' ');
-    expect(usePortfolioStore.getState().mode).toBe('2d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
     expect(button).toHaveAttribute('aria-pressed', 'false');
-    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe('2d');
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe(ViewMode.TwoD);
   });
 
   it('writes an override that outlives the component', async () => {
@@ -50,26 +54,29 @@ describe('ModeToggle', () => {
     unmount();
 
     // Persistence is external to the store (survives remount/reload).
-    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe('3d');
-    expect(usePortfolioStore.getState().mode).toBe('3d');
+    expect(localStorage.getItem(MODE_STORAGE_KEY)).toBe(ViewMode.ThreeD);
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.ThreeD);
   });
 
   it('offers Auto to clear a stuck override and restore the auto mode', async () => {
     const user = userEvent.setup();
-    usePortfolioStore.setState({ mode: '3d', autoMode: '2d' });
-    localStorage.setItem(MODE_STORAGE_KEY, '3d');
+    usePortfolioStore.setState({
+      mode: ViewMode.ThreeD,
+      autoMode: ViewMode.TwoD,
+    });
+    localStorage.setItem(MODE_STORAGE_KEY, ViewMode.ThreeD);
     renderWithProviders(<ModeToggle />);
 
     await user.click(screen.getByRole('button', { name: 'Auto' }));
     expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
-    expect(usePortfolioStore.getState().mode).toBe('2d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
   });
 
   it('Auto after a reduced-motion opt-in returns to the capability-derived 2D mode', async () => {
     const user = userEvent.setup();
     usePortfolioStore.setState({
-      mode: '3d',
-      autoMode: '2d',
+      mode: ViewMode.ThreeD,
+      autoMode: ViewMode.TwoD,
       reducedMotionOptIn: true,
       reducedMotionOptInAvailable: true,
     });
@@ -77,7 +84,7 @@ describe('ModeToggle', () => {
     renderWithProviders(<ModeToggle />);
 
     await user.click(screen.getByRole('button', { name: 'Auto' }));
-    expect(usePortfolioStore.getState().mode).toBe('2d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
     expect(usePortfolioStore.getState().reducedMotionOptIn).toBe(false);
     expect(readReducedMotionOptIn()).toBe(false);
     expect(localStorage.getItem(REDUCED_MOTION_OPTIN_KEY)).toBeNull();
@@ -89,8 +96,8 @@ describe('ModeToggle', () => {
   it('Static 3D and Auto keep aria-pressed consistent for sighted users', async () => {
     const user = userEvent.setup();
     usePortfolioStore.setState({
-      mode: '2d',
-      autoMode: '2d',
+      mode: ViewMode.TwoD,
+      autoMode: ViewMode.TwoD,
       reducedMotionOptIn: false,
       reducedMotionOptInAvailable: true,
     });
@@ -114,7 +121,10 @@ describe('ModeToggle', () => {
 
   it('disables 3D with an explanation when capabilities forbid it', async () => {
     const user = userEvent.setup();
-    usePortfolioStore.setState({ mode: '2d', autoMode: '2d' });
+    usePortfolioStore.setState({
+      mode: ViewMode.TwoD,
+      autoMode: ViewMode.TwoD,
+    });
     renderWithProviders(<ModeToggle />);
 
     const button = screen.getByRole('button', { name: '3D view' });
@@ -125,11 +135,11 @@ describe('ModeToggle', () => {
     ).toBeInTheDocument();
 
     await user.click(button);
-    expect(usePortfolioStore.getState().mode).toBe('2d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
     expect(localStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
 
     // Auto still works and cannot re-enable 3D on an incapable device.
     await user.click(screen.getByRole('button', { name: 'Auto' }));
-    expect(usePortfolioStore.getState().mode).toBe('2d');
+    expect(usePortfolioStore.getState().mode).toBe(ViewMode.TwoD);
   });
 });

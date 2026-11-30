@@ -4,6 +4,7 @@
  * the overlays in App's DOM so a natural forward Tab lands in the open a11y
  * mirror. The old spec used 40 Shift+Tab presses to wrap around from the menu.
  */
+import { ViewMode, DetailKind, DetailSurface } from '../src/types/enums';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -29,7 +30,7 @@ function openDiegetic(hash: string, state: Record<string, unknown>): void {
   act(() =>
     usePortfolioStore.setState({
       activeDetail: null,
-      mode: '3d',
+      mode: ViewMode.ThreeD,
       sceneReady: true,
       pointerFine: true,
       activeZone: (hash === '#/' ? '/' : hash.replace('#', '')) as Route,
@@ -74,32 +75,32 @@ const surfaces: readonly [
   string,
 ][] = [
   [
-    'book',
+    DetailSurface.Book,
     '#/experience',
-    { activeDetail: { kind: 'post', id: postId(POSTS[0]!) } },
+    { activeDetail: { kind: DetailKind.Post, id: postId(POSTS[0]!) } },
     new RegExp(POSTS[0]!.title),
-    'book',
+    DetailSurface.Book,
   ],
   [
-    'case',
+    DetailSurface.Case,
     '#/projects',
-    { activeDetail: { kind: 'project', id: postId(PROJECTS[0]!) } },
+    { activeDetail: { kind: DetailKind.Project, id: postId(PROJECTS[0]!) } },
     new RegExp(PROJECTS[0]!.title),
-    'case',
+    DetailSurface.Case,
   ],
   [
-    'monitor',
+    DetailSurface.Monitor,
     '#/about',
-    { activeDetail: { kind: 'about' } },
+    { activeDetail: { kind: DetailKind.About } },
     /About Sam/,
-    'monitor',
+    DetailSurface.Monitor,
   ],
   [
-    'projector',
+    DetailSurface.Projector,
     '#/climate',
-    { activeDetail: { kind: 'climate' } },
+    { activeDetail: { kind: DetailKind.Climate } },
     /Details/,
-    'projector',
+    DetailSurface.Projector,
   ],
 ];
 
@@ -121,13 +122,13 @@ describe('natural forward Tab from the F2 trigger into the detail mirror', () =>
       // the render (the same order openDiegetic uses for canvas picks).
       act(() =>
         usePortfolioStore.setState({
-          mode: '3d',
+          mode: ViewMode.ThreeD,
           sceneReady: true,
           pointerFine: true,
           activeZone: '/climate',
         }),
       );
-      await proxyTabReachesMirror('projector', /Details/);
+      await proxyTabReachesMirror(DetailSurface.Projector, /Details/);
     } finally {
       window.history.replaceState({}, '', '/');
     }

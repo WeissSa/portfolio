@@ -1,3 +1,4 @@
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -102,8 +103,8 @@ describe('P5 main menu', () => {
     render(<App />);
     act(() =>
       usePortfolioStore.setState({
-        activeDetail: { kind: 'post', id: postId(POSTS[0]!) },
-        mode: '3d',
+        activeDetail: { kind: DetailKind.Post, id: postId(POSTS[0]!) },
+        mode: ViewMode.ThreeD,
         sceneReady: true,
         pointerFine: true,
       }),
@@ -130,7 +131,7 @@ describe('P5 main menu', () => {
     // Do not leak live-3D state into the following menu tests.
     act(() =>
       usePortfolioStore.setState({
-        mode: '2d',
+        mode: ViewMode.TwoD,
         sceneReady: false,
         pointerFine: false,
       }),

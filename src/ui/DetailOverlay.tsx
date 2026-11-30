@@ -7,6 +7,7 @@
 import { findPostById } from '../content/posts';
 import { UI_COPY } from '../content/ui-copy';
 import { usePortfolioStore } from '../state/store';
+import { DetailKind, DetailSurface } from '../types/enums';
 import { AboutDesktop } from './AboutDesktop';
 import { ClimateView } from './ClimateView';
 import { DetailMirror } from './DetailMirror';
@@ -23,14 +24,14 @@ export function DetailOverlay({ enabled = true }: { enabled?: boolean }) {
   if (!detail) return null;
 
   switch (detail.kind) {
-    case 'post': {
+    case DetailKind.Post: {
       const post = findPostById(detail.id);
       if (!post) return null;
       return (
         <DetailMirror
           label={UI_COPY.postDetailsLabel(post.title)}
           title={post.title}
-          surface="book"
+          surface={DetailSurface.Book}
           onClose={closeDetail}
           closeLabel={UI_COPY.closeDetailsLabel(post.title)}
         >
@@ -41,14 +42,14 @@ export function DetailOverlay({ enabled = true }: { enabled?: boolean }) {
         </DetailMirror>
       );
     }
-    case 'project': {
+    case DetailKind.Project: {
       const project = findPostById(detail.id);
       if (!project) return null;
       return (
         <DetailMirror
           label={UI_COPY.projectDetailsLabel(project.title)}
           title={project.title}
-          surface="case"
+          surface={DetailSurface.Case}
           onClose={closeDetail}
           closeLabel={UI_COPY.closeDetailsLabel(project.title)}
         >
@@ -59,12 +60,12 @@ export function DetailOverlay({ enabled = true }: { enabled?: boolean }) {
         </DetailMirror>
       );
     }
-    case 'about':
+    case DetailKind.About:
       return (
         <DetailMirror
           label={UI_COPY.aboutDetailsTitle}
           title={UI_COPY.aboutTitle}
-          surface="monitor"
+          surface={DetailSurface.Monitor}
           onClose={closeDetail}
           closeLabel={UI_COPY.closeAboutDetails}
           blockEscape={() =>
@@ -77,12 +78,12 @@ export function DetailOverlay({ enabled = true }: { enabled?: boolean }) {
           </p>
         </DetailMirror>
       );
-    case 'climate':
+    case DetailKind.Climate:
       return (
         <DetailMirror
           label={UI_COPY.climateDetailsTitle}
           title={UI_COPY.climateDetailsTitle}
-          surface="projector"
+          surface={DetailSurface.Projector}
           onClose={closeDetail}
           closeLabel={UI_COPY.closeClimateDetails}
         >

@@ -4,6 +4,7 @@
  * <button> so keyboard/SR users and pointer users share one 44px affordance;
  * the semantic DOM menu remains the canonical navigation surface.
  */
+import { ViewMode, DetailKind } from '../src/types/enums';
 import { render, screen } from '@testing-library/react';
 import userEventSetup from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -22,7 +23,7 @@ import {
 beforeEach(() => {
   window.location.hash = '';
   usePortfolioStore.setState({
-    mode: '3d',
+    mode: ViewMode.ThreeD,
     sceneReady: true,
     activeZone: '/experience',
     pointerFine: true,
@@ -43,7 +44,7 @@ describe('bottom-left HOME control', () => {
     // HOME wins even while a detail owns the camera: navigation closes it first.
     usePortfolioStore
       .getState()
-      .openDetail({ kind: 'post', id: 'detail-post' });
+      .openDetail({ kind: DetailKind.Post, id: 'detail-post' });
     window.location.hash = '#/experience';
     expect(detailPostId(usePortfolioStore.getState().activeDetail)).toBe(
       'detail-post',
@@ -69,28 +70,28 @@ describe('bottom-left HOME control', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     coarse.unmount();
 
-    usePortfolioStore.setState({ pointerFine: true, mode: '2d' });
+    usePortfolioStore.setState({ pointerFine: true, mode: ViewMode.TwoD });
     const flat = render(<HomeControlButton />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     flat.unmount();
 
-    usePortfolioStore.setState({ mode: '3d', sceneReady: false });
+    usePortfolioStore.setState({ mode: ViewMode.ThreeD, sceneReady: false });
     const loading = render(<HomeControlButton />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     loading.unmount();
   });
 
   it('shares one pure visibility rule with the scene', () => {
-    expect(homeControlVisible('3d', '/projects', true)).toBe(true);
-    expect(homeControlVisible('3d', '/', true)).toBe(false);
-    expect(homeControlVisible('3d', '/projects', false)).toBe(false);
-    expect(homeControlVisible('2d', '/projects', true)).toBe(false);
+    expect(homeControlVisible(ViewMode.ThreeD, '/projects', true)).toBe(true);
+    expect(homeControlVisible(ViewMode.ThreeD, '/', true)).toBe(false);
+    expect(homeControlVisible(ViewMode.ThreeD, '/projects', false)).toBe(false);
+    expect(homeControlVisible(ViewMode.TwoD, '/projects', true)).toBe(false);
   });
 
   it('closes the detail before changing the hash', () => {
     usePortfolioStore
       .getState()
-      .openDetail({ kind: 'post', id: 'detail-post' });
+      .openDetail({ kind: DetailKind.Post, id: 'detail-post' });
     navigateAndCloseDetail('/');
     expect(window.location.hash).toBe('#/');
     expect(detailPostId(usePortfolioStore.getState().activeDetail)).toBeNull();
