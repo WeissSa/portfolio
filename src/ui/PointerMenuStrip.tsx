@@ -10,18 +10,10 @@
  * first closes every detail/modal — HOME therefore wins even during a
  * detail close-up.
  */
-import { UI_COPY } from '../content/ui-copy';
-import { ROUTES, useRoute, type Route } from '../lib/router';
+import { ROUTE_LABELS, UI_COPY } from '../content/ui-copy';
+import { ROUTES, useRoute } from '../lib/router';
 import { navigateAndCloseDetail } from '../lib/navigation';
 import { usePortfolioStore } from '../state/store';
-
-const LABELS: Record<Route, string> = {
-  '/': 'Home',
-  '/about': 'About',
-  '/experience': 'Experience',
-  '/projects': 'Projects',
-  '/climate': 'Climate',
-};
 
 export function PointerMenuStrip() {
   const route = useRoute();
@@ -46,7 +38,7 @@ export function PointerMenuStrip() {
               : ''
           }`}
         >
-          {LABELS[r]}
+          {ROUTE_LABELS[r]}
         </button>
       ))}
     </div>

@@ -1,5 +1,4 @@
-import { POSTS, postId } from '../content/posts';
-import { selectPostDetailId, usePortfolioStore } from '../state/store';
+import { usePostCards } from '../lib/use-post-cards';
 import { DisplayTitle } from './primitives';
 import { PostCard } from './PostCard';
 
@@ -7,9 +6,9 @@ import { PostCard } from './PostCard';
 export function ExperienceView() {
   // Visual parity (commit 6): a hovered/selected 3D book highlights the
   // matching DOM card. The list itself is fully keyboard/screen-reader usable
-  // regardless — the 3D scene never gates access to the content.
-  const hoveredPostId = usePortfolioStore((state) => state.hoveredPostId);
-  const selectedPostId = usePortfolioStore(selectPostDetailId);
+  // regardless — the 3D scene never gates access to the content. The mapping
+  // lives in a hook so this component stays presentational.
+  const cards = usePostCards();
 
   return (
     <section aria-labelledby="experience-heading" className="p5-cut-in">
@@ -17,17 +16,11 @@ export function ExperienceView() {
         <span id="experience-heading">Experience</span>
       </DisplayTitle>
       <ul className="flex flex-col gap-4">
-        {POSTS.map((post) => {
-          const id = postId(post);
-          return (
-            <li key={id}>
-              <PostCard
-                post={post}
-                highlighted={id === hoveredPostId || id === selectedPostId}
-              />
-            </li>
-          );
-        })}
+        {cards.map(({ id, post, highlighted }) => (
+          <li key={id}>
+            <PostCard post={post} highlighted={highlighted} />
+          </li>
+        ))}
       </ul>
     </section>
   );

@@ -9,6 +9,19 @@
  * this file is only the chrome around that content.
  */
 import { CLIMATE_TITLE } from './climate';
+import type { Route } from '../lib/router';
+
+/**
+ * The one route → visitor-facing label map. The DOM menu, pointer strip and
+ * zone announcements all use it so the copy cannot drift between surfaces.
+ */
+export const ROUTE_LABELS: Record<Route, string> = {
+  '/': 'Home',
+  '/about': 'About',
+  '/experience': 'Experience',
+  '/projects': 'Projects',
+  '/climate': 'Climate',
+};
 
 export const UI_COPY = {
   /** Small kicker above a detail heading (was "In-world readout"). */

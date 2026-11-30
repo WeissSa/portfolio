@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { NativeSelect } from '@mantine/core';
 import {
   CLIMATE_ATTRIBUTION,
@@ -15,6 +16,11 @@ import { useClimateViewModel } from '../lib/use-climate-view';
 import { usePortfolioStore } from '../state/store';
 import { DisplayTitle, P5Panel } from './primitives';
 import { HeatmapCanvas } from './HeatmapCanvas';
+
+const HEATMAP_LEGEND_ITEMS = HEATMAP_LEGEND.map((label, index) => ({
+  label,
+  color: heatmapLegendColor(index),
+}));
 
 /**
  * The Projector zone in 2D: climate statement + BOTH live widgets ported
@@ -39,6 +45,7 @@ export function ClimateView() {
   // together, so the ids can be plain and stable.
   const headingId = 'climate-heading';
   const yearSelectId = 'heatmap-year';
+  const yearOptions = useMemo(() => years.map(String), [years]);
 
   return (
     <section aria-labelledby={headingId} tabIndex={0} className="p5-cut-in">
@@ -138,7 +145,7 @@ export function ClimateView() {
           <NativeSelect
             id={yearSelectId}
             label={HEATMAP_YEAR_LABEL}
-            data={years.map((year) => String(year))}
+            data={yearOptions}
             value={String(renderYear)}
             onChange={(event) =>
               setSelectedYear(Number(event.currentTarget.value))
@@ -162,7 +169,7 @@ export function ClimateView() {
             <HeatmapCanvas cells={cells} year={renderYear} />
             <h4 className="mt-4 text-sm font-bold">Legend:</h4>
             <ul className="mt-2 flex flex-wrap gap-2">
-              {HEATMAP_LEGEND.map((label, index) => (
+              {HEATMAP_LEGEND_ITEMS.map(({ label, color }) => (
                 <li
                   key={label}
                   className="flex items-center gap-1 text-xs font-bold"
@@ -170,7 +177,7 @@ export function ClimateView() {
                   <span
                     aria-hidden="true"
                     className="inline-block h-4 w-4"
-                    style={{ backgroundColor: heatmapLegendColor(index) }}
+                    style={{ backgroundColor: color }}
                   />
                   {label}
                 </li>

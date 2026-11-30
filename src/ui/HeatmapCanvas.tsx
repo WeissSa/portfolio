@@ -10,20 +10,8 @@ import {
   HEATMAP_LEFT_LABELS,
   HEATMAP_STEP,
   HEATMAP_TOP_LABELS,
-  heatmapFirstWeekday,
-  heatmapSize,
 } from '../lib/climate-draw';
-
-function cellText(cell: HeatmapCell): string {
-  if (cell.temp === null) return `${cell.date}: no data`;
-  if (cell.mean === null) return `${cell.date}: ${cell.temp.toFixed(1)}°C`;
-  const delta = cell.temp - cell.mean;
-  const direction = delta > 0 ? 'above' : 'below';
-  if (cell.hottestOnRecord) {
-    return `${cell.date}: was ${cell.temp.toFixed(1)}° — hottest day on record for this date (historical average ${cell.mean.toFixed(1)}°)`;
-  }
-  return `${cell.date}: was ${cell.temp.toFixed(1)}° which is ${Math.abs(delta).toFixed(1)}° ${direction} the historical average of ${cell.mean.toFixed(1)}°`;
-}
+import { cellText, useHeatmapLayout } from '../lib/use-heatmap-layout';
 
 /**
  * Calendar heatmap drawn to canvas. The drawing itself lives in the pure
@@ -31,7 +19,8 @@ function cellText(cell: HeatmapCell): string {
  * the very same function in a CanvasTexture — one source of truth for the
  * cells, labels and colors (REWORK_PLAN §4.4). An accessible table mirror of
  * every cell is rendered visually hidden alongside the canvas; jsdom-less
- * canvas contexts degrade gracefully.
+ * canvas contexts degrade gracefully. Layout and table rows are derived in
+ * `useHeatmapLayout` so this component only draws and renders.
  */
 export function HeatmapCanvas({
   cells,
@@ -46,10 +35,7 @@ export function HeatmapCanvas({
     y: number;
     text: string;
   } | null>(null);
-
-  // GitHub-style layout: columns are weeks starting from Jan 1's week.
-  const firstWeekday = heatmapFirstWeekday(year);
-  const { width, height } = heatmapSize(cells, year);
+  const { firstWeekday, width, height, rows } = useHeatmapLayout(cells, year);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -107,10 +93,10 @@ export function HeatmapCanvas({
             Daily mean temperatures for {year} versus the 30-year average
           </caption>
           <tbody>
-            {cells.map((cell) => (
-              <tr key={cell.date}>
-                <th scope="row">{cell.date}</th>
-                <td>{cellText(cell)}</td>
+            {rows.map((row) => (
+              <tr key={row.date}>
+                <th scope="row">{row.date}</th>
+                <td>{row.text}</td>
               </tr>
             ))}
           </tbody>

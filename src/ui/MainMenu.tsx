@@ -2,19 +2,11 @@ import { createRef, useCallback, useMemo, type KeyboardEvent } from 'react';
 import { ActionIcon, Button, Tooltip } from '@mantine/core';
 import { LINKS } from '../content/links';
 import { HEADLINE, SITE_OWNER } from '../content/bio';
-import { UI_COPY } from '../content/ui-copy';
-import { Route, ROUTES, useRoute } from '../lib/router';
+import { ROUTE_LABELS, UI_COPY } from '../content/ui-copy';
+import { ROUTES, useRoute } from '../lib/router';
 import { usePortfolioStore } from '../state/store';
 import { GitHubIcon, LinkedInIcon } from './primitives';
 import { ModeToggle } from './ModeToggle';
-
-const MENU_LABELS: Record<Route, string> = {
-  '/': 'Home',
-  '/about': 'About',
-  '/experience': 'Experience',
-  '/projects': 'Projects',
-  '/climate': 'Climate',
-};
 
 /**
  * P5 main menu (REWORK_PLAN §3.3): jagged slashed panels, skewed display
@@ -114,7 +106,7 @@ export function MainMenu() {
                   : ''
               }`}
             >
-              <span>{MENU_LABELS[r]}</span>
+              <span>{ROUTE_LABELS[r]}</span>
             </Button>
           </li>
         ))}

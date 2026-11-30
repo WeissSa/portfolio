@@ -1,6 +1,6 @@
-import { PROJECTS, postId } from '../content/posts';
+import { PROJECTS } from '../content/posts';
 import { UI_COPY } from '../content/ui-copy';
-import { selectProjectDetailId, usePortfolioStore } from '../state/store';
+import { useProjectCards } from '../lib/use-project-cards';
 import { DisplayTitle } from './primitives';
 import { PostCard } from './PostCard';
 
@@ -17,8 +17,7 @@ export function ProjectsView() {
   // Visual parity (commit 8): a hovered/selected 3D case highlights the
   // matching DOM card. The list stays fully keyboard/screen-reader operable;
   // the scene never gates access to any project content.
-  const hoveredProjectId = usePortfolioStore((state) => state.hoveredProjectId);
-  const selectedProjectId = usePortfolioStore(selectProjectDetailId);
+  const cards = useProjectCards();
 
   return (
     <section
@@ -34,23 +33,14 @@ export function ProjectsView() {
         </span>
       </div>
       <ol className="projects-shelf__list">
-        {PROJECTS.map((post, index) => {
-          const id = postId(post);
-          return (
-            <li key={id} className="projects-shelf__item">
-              <span className="projects-shelf__index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <PostCard
-                post={post}
-                variant="case"
-                highlighted={
-                  id === hoveredProjectId || id === selectedProjectId
-                }
-              />
-            </li>
-          );
-        })}
+        {cards.map(({ id, post, index, highlighted }) => (
+          <li key={id} className="projects-shelf__item">
+            <span className="projects-shelf__index" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <PostCard post={post} variant="case" highlighted={highlighted} />
+          </li>
+        ))}
       </ol>
     </section>
   );

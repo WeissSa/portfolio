@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ActionIcon, Button } from '@mantine/core';
 import { displayTags, postId, type Post } from '../content/posts';
 import { UI_COPY } from '../content/ui-copy';
@@ -31,7 +31,7 @@ export function PostCard({
   const [internalExpanded, setInternalExpanded] = useState(false);
   const expanded = controlledExpanded ?? internalExpanded;
   const descriptionId = useId();
-  const tags = displayTags(post);
+  const tags = useMemo(() => displayTags(post), [post]);
 
   return (
     <P5Panel

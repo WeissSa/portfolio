@@ -13,7 +13,7 @@ import {
 import { usePrefersReducedMotion } from './lib/a11y';
 import { DETAIL_RETURN_ID, useDiegeticDetail } from './lib/detail-mode';
 import { useRoute, type Route } from './lib/router';
-import { UI_COPY } from './content/ui-copy';
+import { ROUTE_LABELS, UI_COPY } from './content/ui-copy';
 import { usePortfolioStore } from './state/store';
 import { DetailKind, ViewMode } from './types/enums';
 import { MainMenu } from './ui/MainMenu';
@@ -27,14 +27,6 @@ import { DetailOverlay } from './ui/DetailOverlay';
 import { ExperienceView } from './ui/ExperienceView';
 import { ProjectsView } from './ui/ProjectsView';
 import { ClimateView } from './ui/ClimateView';
-
-const ZONE_NAMES: Record<Route, string> = {
-  '/': 'Home',
-  '/about': 'About',
-  '/experience': 'Experience',
-  '/projects': 'Projects',
-  '/climate': 'Climate',
-};
 
 /** Presentational helper (lowercase: not a second component in this file). */
 function renderZone(route: Route) {
@@ -261,14 +253,14 @@ export default function App() {
 
         {/* Zone changes announced to screen readers (plan §3.3). */}
         <p aria-live="polite" className="sr-only">
-          {UI_COPY.zoneAnnouncement(ZONE_NAMES[route])}
+          {UI_COPY.zoneAnnouncement(ROUTE_LABELS[route])}
         </p>
 
         {/* Reduced-motion 3D opt-in: no camera flights, so the visible ZONE
             HUD is the substitute for motion as a navigation cue (commit 4). */}
         {static3d && (
           <div className="zone-title-hud" aria-hidden="true">
-            <span className="p5-display">{ZONE_NAMES[route]}</span>
+            <span className="p5-display">{ROUTE_LABELS[route]}</span>
             <span className="zone-title-hud__note">{UI_COPY.stillView}</span>
           </div>
         )}
