@@ -45,7 +45,7 @@ describe('renderStaticMirror', () => {
   });
 
   it('marks featured posts with a star', () => {
-    expect(mirror).toContain('Gusto - Software Engineer ★');
+    expect(mirror).toContain('Gusto - Full-Time Engineer ★');
   });
 
   it('includes bio, headline, climate statement and contact links', () => {

@@ -31,7 +31,7 @@ const SETTLE_MS = 5200;
 
 /** Verified against createLibraryBooks('the-room') + the settled camera pose. */
 const STARRED_BOOKS: readonly { x: number; y: number; title: string }[] = [
-  { x: 50, y: 822, title: 'Gusto - Software Engineer' },
+  { x: 50, y: 822, title: 'Gusto - Full-Time Engineer' },
   { x: 367, y: 801, title: 'Gusto - Software Engineering Intern' },
   { x: 47, y: 675, title: 'Cidel - Software Developer Intern' },
   { x: 652, y: 648, title: 'Technology Leadership Initiative - BestFlow' },

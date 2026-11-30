@@ -42,7 +42,7 @@ describe('opened book — flat variant', () => {
       expect(within(book).getByTestId('post-description')).toBeInTheDocument(),
     );
     expect(book).toHaveTextContent(
-      /After graduating I happily took a return offer to Gusto/,
+      /promoted to L1, then L2, and most recently L3/,
     );
     expect(book).toHaveTextContent(
       'Source code is private — details under NDA.',

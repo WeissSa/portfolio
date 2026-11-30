@@ -11,6 +11,7 @@ import {
   HEATMAP_LEGEND,
   LINKS,
   NOW_EXCERPTS,
+  POSTS,
   SEO,
 } from '../src/content/index';
 
@@ -28,10 +29,20 @@ describe('bio content', () => {
     );
   });
 
-  it('derives Now copy from the Gusto post only', () => {
+  it('derives Now copy verbatim from the Gusto full-time post only', () => {
+    const gusto = POSTS.find(
+      (post) => post.title === 'Gusto - Full-Time Engineer',
+    );
+    expect(gusto).toBeDefined();
     expect(NOW_EXCERPTS).toHaveLength(2);
     expect(NOW_EXCERPTS[0]).toContain('Time Off team');
+    expect(NOW_EXCERPTS[0]).toContain(
+      'promoted to L1, then L2, and most recently L3',
+    );
     expect(NOW_EXCERPTS[1]).toContain('AI tools');
+    for (const excerpt of NOW_EXCERPTS) {
+      expect(gusto?.descriptionHtml).toContain(excerpt);
+    }
   });
 });
 

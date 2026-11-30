@@ -3,7 +3,7 @@ import { POSTS, PROJECTS, displayTags } from '../src/content/posts';
 import { RAW_POSTS } from '../src/content/posts-data';
 
 const EXPECTED_TITLES_IN_ORDER = [
-  'Gusto - Software Engineer',
+  'Gusto - Full-Time Engineer',
   'Gusto - Software Engineering Intern',
   'Savi Finance - Industry Partnership',
   'Cidel - Software Developer Intern',
@@ -19,7 +19,7 @@ const EXPECTED_TITLES_IN_ORDER = [
 ];
 
 const EXPECTED_FEATURED_TITLES = [
-  'Gusto - Software Engineer',
+  'Gusto - Full-Time Engineer',
   'Gusto - Software Engineering Intern',
   'Cidel - Software Developer Intern',
   'Technology Leadership Initiative - BestFlow',
@@ -44,6 +44,19 @@ describe('posts content schema', () => {
       expect(post.tags).toEqual(raw?.tags);
       expect(post.tags.length).toBeGreaterThan(0);
     });
+  });
+
+  it('pins the NDA-safe Gusto full-time copy and leaves the intern entry intact', () => {
+    const fullTime = POSTS.find(
+      (post) => post.title === 'Gusto - Full-Time Engineer',
+    );
+    expect(fullTime?.descriptionHtml).toBe(
+      '<p>After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as a Software Engineer and have been promoted to L1, then L2, and most recently L3. There is more I cannot share outside my NDA, but I can say that I have been exploring a variety of exciting AI tools.</p>',
+    );
+    expect(
+      POSTS.find((post) => post.title === 'Gusto - Software Engineering Intern')
+        ?.descriptionHtml,
+    ).toMatch(/summer at Gusto/);
   });
 
   it('derives featured flag exactly from the ★ tag', () => {

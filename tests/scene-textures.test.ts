@@ -133,7 +133,7 @@ describe('texture budgets (§3.8/§4.3)', () => {
 
 describe('book spine atlas', () => {
   const books = [
-    { title: 'Gusto - Software Engineer', featured: true },
+    { title: 'Gusto - Full-Time Engineer', featured: true },
     { title: 'Mabin', featured: false },
     {
       title: 'An Extremely Long Legacy Project Title For Truncation',

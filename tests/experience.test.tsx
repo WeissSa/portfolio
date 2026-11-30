@@ -17,8 +17,7 @@ describe('Experience library (2D)', () => {
       expect(
         screen.getByRole('heading', {
           level: 3,
-          // anchored: 'Gusto - Software Engineer' is a prefix of the
-          // 'Gusto - Software Engineering Intern' title
+          // anchored to the end so similarly-prefixed Gusto titles cannot collide
           name: new RegExp(`${escaped}$`),
         }),
       ).toBeInTheDocument();
@@ -29,7 +28,7 @@ describe('Experience library (2D)', () => {
     renderExperience();
     const gusto = screen.getByRole('heading', {
       level: 3,
-      name: /Featured Gusto - Software Engineer$/,
+      name: /Featured Gusto - Full-Time Engineer$/,
     });
     expect(gusto).toHaveTextContent('★');
     const savi = screen.getByRole('heading', {
@@ -43,11 +42,11 @@ describe('Experience library (2D)', () => {
     const user = userEvent.setup();
     renderExperience();
     const details = screen.getAllByRole('button', { name: 'Details' });
-    await user.click(details[0]!); // Gusto - Software Engineer (first)
+    await user.click(details[0]!); // Gusto - Full-Time Engineer (first)
     const description = await screen.findByTestId('post-description');
     expect(description).toContainElement(
       screen.getByText(
-        /After graduating I happily took a return offer to Gusto/,
+        /where I am on their Time Off team\. I started as a Software Engineer and have been promoted to L1, then L2, and most recently L3\./,
       ),
     );
     expect(
