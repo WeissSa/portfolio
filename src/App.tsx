@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, MantineProvider } from '@mantine/core';
+import { MantineProvider } from '@mantine/core';
 import { mantineTheme } from './styles/mantine-theme';
 import {
   canOptIntoReducedMotion3d,
@@ -17,6 +17,7 @@ import { UI_COPY } from './content/ui-copy';
 import { usePortfolioStore } from './state/store';
 import { MainMenu } from './ui/MainMenu';
 import { PointerMenuStrip } from './ui/PointerMenuStrip';
+import { HomeControlButton } from './ui/HomeControlButton';
 import { SceneLayer } from './ui/SceneLayer';
 import { SceneErrorBoundary } from './ui/SceneErrorBoundary';
 import { HomeSplash } from './ui/HomeSplash';
@@ -167,6 +168,23 @@ export default function App() {
     setActiveZone(route);
   }, [route, setActiveZone, syncInitialRoute, closeDetail]);
 
+  // Round 7: the redundant "View climate details" button is gone. The climate
+  // zone itself is the readable, scrollable, keyboard/SR-reachable surface;
+  // the detail panel remains reachable by picking the diegetic projector or by
+  // this shareable deep link (`?detail=climate#/climate`). One-shot: an in-page
+  // hash change never re-opens a panel the visitor just closed.
+  const climateDeepLinkUsed = useRef(false);
+  useEffect(() => {
+    if (climateDeepLinkUsed.current || route !== '/climate') return;
+    if (
+      new URLSearchParams(window.location.search).get('detail') !== 'climate'
+    ) {
+      return;
+    }
+    climateDeepLinkUsed.current = true;
+    openDetail({ kind: 'climate' });
+  }, [route, openDetail]);
+
   useEffect(() => {
     // Read the live settle flag from the store: the route effect above has
     // already flipped it to false in the same commit, so a closure value would
@@ -266,6 +284,7 @@ export default function App() {
             so it survives the inert shell of an open detail dialog, and above
             the detail scrim so HOME works during a close-up. */}
         {diegeticDetail && <PointerMenuStrip />}
+        <HomeControlButton />
 
         {/* F2 focus-return proxy for a picked 3D object. It precedes the
             overlay in DOM order so a forward Tab from it lands in the detail
@@ -295,19 +314,6 @@ export default function App() {
             inert={zoneInFlight}
             className="min-w-0 flex-1"
           >
-            {/* Optional keyboard/SR equivalent of picking the projector; the
-                climate zone itself now scrolls, so this dialog is no longer
-                needed to read it. */}
-            {showZone && mode === '3d' && displayRoute === '/climate' && (
-              <Button
-                type="button"
-                onClick={() => openDetail({ kind: 'climate' })}
-                aria-haspopup="dialog"
-                className="p5-btn p5-btn--red mb-3 min-h-[44px] px-4 font-bold"
-              >
-                {UI_COPY.viewClimateDetails}
-              </Button>
-            )}
             {showZone && renderZone(displayRoute)}
           </main>
         </div>

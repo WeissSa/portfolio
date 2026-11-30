@@ -249,8 +249,24 @@ async function driveRuns(
       await ready(page);
     });
     (collected['mode-toggle'] ??= []).push(toggle);
+    // Round 7: the redundant climate button is gone. Arm the shareable deep
+    // link OUTSIDE the sample; the measured action is a one-line in-page hash
+    // change that opens the same single panel (no page reload / probe reset).
+    await page.evaluate(() => {
+      window.location.hash = '#/experience';
+    });
+    await page.waitForTimeout(1400);
+    await page.evaluate(() => {
+      window.history.replaceState(
+        {},
+        '',
+        `?detail=climate${window.location.hash}`,
+      );
+    });
     const dialog = await sample(page, 'dialog-open', async () => {
-      await page.getByRole('button', { name: 'View climate details' }).click();
+      await page.evaluate(() => {
+        window.location.hash = '#/climate';
+      });
       // polish(c): the detail surface is an sr-hidden a11y mirror in fine
       // pointer live 3D and a visible dialog in the coarse-pointer fallback.
       // Both are in the a11y tree; assert presence, not pixel visibility, so

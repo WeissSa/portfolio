@@ -10,6 +10,20 @@
  */
 import { usePortfolioStore } from '../state/store';
 import { navigate, type Route } from './router';
+import type { Mode } from '../state/store';
+
+/**
+ * Round 7: when the diegetic HOME affordance is available. Kept dependency-free
+ * (no three import) so the 2D-first shell can decide visibility without pulling
+ * the scene chunk into the entry bundle. The scene's diegetic.ts re-exports it.
+ */
+export function homeControlVisible(
+  mode: Mode,
+  zone: Route,
+  pointerFine: boolean,
+): boolean {
+  return mode === '3d' && pointerFine && zone !== '/';
+}
 
 export function navigateAndCloseDetail(route: Route): void {
   usePortfolioStore.getState().closeDetail();

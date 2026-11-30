@@ -112,12 +112,24 @@ describe('natural forward Tab from the F2 trigger into the detail mirror', () =>
     },
   );
 
-  it('works when the detail was opened from a DOM card/button, not a canvas pick', async () => {
-    const user = userEvent.setup();
-    openDiegetic('#/climate', {});
-    await user.click(
-      screen.getByRole('button', { name: 'View climate details' }),
-    );
-    await proxyTabReachesMirror('projector', /Details/);
+  it('works when the detail was opened via a shareable link, not a canvas pick', async () => {
+    window.history.replaceState({}, '', '/?detail=climate#/climate');
+    try {
+      render(<App />);
+      // The deep-link effect opens the detail on mount; App's capability gate
+      // may then fall back to 2D in jsdom, so restore the live-3D state after
+      // the render (the same order openDiegetic uses for canvas picks).
+      act(() =>
+        usePortfolioStore.setState({
+          mode: '3d',
+          sceneReady: true,
+          pointerFine: true,
+          activeZone: '/climate',
+        }),
+      );
+      await proxyTabReachesMirror('projector', /Details/);
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
   });
 });

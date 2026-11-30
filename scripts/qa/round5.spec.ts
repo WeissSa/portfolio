@@ -85,7 +85,7 @@ test('desktop: picked book shows one copy, scrolls on open, no jargon', async ({
   const context = await contextFor(browser, DESKTOP);
   const page = await context.newPage();
   await settle(page, '#/experience');
-  await pick(page, 664, 378, 'book');
+  await pick(page, 47, 526, 'book');
   await assertPanelContract(page, page.locator('.detail-mirror'), DESKTOP);
   await assertNoDuplicateZone(page, 'data-post-id');
   await page.screenshot({
@@ -103,7 +103,7 @@ test('desktop: picked case and monitor each use the single frame', async ({
   const context = await contextFor(browser, DESKTOP);
   const page = await context.newPage();
   await settle(page, '#/projects');
-  await pick(page, 900, 440, 'case');
+  await pick(page, 256, 646, 'case');
   await assertPanelContract(page, page.locator('.detail-mirror'), DESKTOP);
   await assertNoDuplicateZone(page, 'data-project-id');
   await page.keyboard.press('Escape');
@@ -120,7 +120,8 @@ test('desktop: climate detail replaces the zone view (one ClimateView)', async (
   const context = await contextFor(browser, DESKTOP);
   const page = await context.newPage();
   await settle(page, '#/climate');
-  await page.getByRole('button', { name: 'View climate details' }).click();
+  // Round 7: the climate detail is opened via its shareable deep link.
+  await page.goto('?detail=climate#/climate');
   await assertPanelContract(page, page.locator('.detail-mirror'), DESKTOP);
   // No idPrefix duplicate and no second statement behind the panel.
   await expect(page.locator('#main #climate-heading')).toHaveCount(0);
@@ -134,7 +135,8 @@ test('mobile 390x844: the same panel fits, scrolls and stays clear', async ({
   const context = await contextFor(browser, MOBILE, true);
   const page = await context.newPage();
   await settle(page, '#/climate');
-  await page.getByRole('button', { name: 'View climate details' }).click();
+  // Round 7: the climate detail is opened via its shareable deep link.
+  await page.goto('?detail=climate#/climate');
   await assertPanelContract(page, page.locator('.detail-mirror'), MOBILE);
   // Coarse pointer: no pointer menu strip to overlap the panel.
   await expect(page.locator('.pointer-menu-strip')).toHaveCount(0);

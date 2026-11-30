@@ -3,13 +3,13 @@
  *
  * The WALL PLAQUE is the one canonical global navigation surface. The CRT dock
  * mirrors it only in the monitor close-up; the projector strip is ambient
- * climate décor (title / year / heatmap / "OPEN DETAILS"), never a second nav.
+ * climate décor (title / year / heatmap / "VIEW DETAILS"), never a second nav.
  * Pure data + a perspective-projector helper, so the Playwright frustum /
  * occlusion harness and the unit tests measure the SAME numbers the room uses.
  */
 import * as THREE from 'three';
 import type { Route } from '../lib/router';
-import type { Mode } from '../state/store';
+import { homeControlVisible } from '../lib/navigation';
 import type { Vec3 } from './art/geometry';
 import type { ZoneViewpoint } from './viewpoints';
 
@@ -121,8 +121,9 @@ export const CRT_DOCK = {
 
 /**
  * Projected panel: an ambient CLIMATE strip painted into the bottom of the live
- * heatmap texture (year dial + "OPEN DETAILS" trigger). The readable detail
- * copy lives only in the single DOM panel, never painted on this wall too.
+ * heatmap texture (a single "VIEW DETAILS" trigger). Round 7 removed the year
+ * dial: the accessible year selector lives in the climate zone. The readable
+ * detail copy lives only in that DOM surface, never painted on this wall too.
  */
 export const PROJECTED_PANEL = {
   /** Screen centre in world space (SCREEN_POSITION from placement.ts). */
@@ -185,13 +186,7 @@ export interface ProjectedRect {
  * without Tab. Fine-pointer live 3D, any zone except home; the DOM menu stays
  * the keyboard/screen-reader path and the plaque HOME row remains in home.
  */
-export function homeControlVisible(
-  mode: Mode,
-  zone: Route,
-  pointerFine: boolean,
-): boolean {
-  return mode === '3d' && pointerFine && zone !== '/';
-}
+export { homeControlVisible };
 
 /**
  * Pure grain-clock step (review fix 2026-11-24). Kept here — not in

@@ -25,7 +25,9 @@ export const MONITOR_POSITION: Vec3 = [
 export const SHELF_POSITION: Vec3 = [-3.55, 0, -0.4];
 export const SHELF_ROTATION: Vec3 = [0, Math.PI / 2, 0];
 export const LAMP_POSITION: Vec3 = [3.15, 0, 1.7];
-export const RUG_POSITION: Vec3 = [-0.4, 0.012, 0.7];
+/** Round 7: seat the rug 2 cm above the coplanar floor so its thin slab never
+ *  z-fights or cuts through the floor plane at shallow camera angles. */
+export const RUG_POSITION: Vec3 = [-0.4, 0.02, 0.7];
 export const WINDOW_POSITION: Vec3 = [ROOM_DIMS.width / 2 - 0.02, 1.75, -0.5];
 export const WINDOW_ROTATION: Vec3 = [0, -Math.PI / 2, 0];
 /** The PC tower's corner spot — narrative props (paper stack, cable coil,

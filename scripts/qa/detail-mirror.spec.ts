@@ -60,13 +60,16 @@ async function contextFor(
 }
 
 async function openProjector(page: Page): Promise<void> {
-  await page.goto('#/climate');
-  await expect(page.locator('#main')).toBeVisible();
+  // Round 7: the redundant "View climate details" button is gone. The shareable
+  // `?detail=climate` deep link opens the SAME single panel in every mode.
+  await page.goto('?detail=climate#/climate');
+  // With the panel open the shell is intentionally hidden/inert; assert the
+  // panel itself, not #main (the previous DOM-trigger path had #main visible).
   if (await page.locator('.scene-layer').count()) {
     await expect(page.locator('.scene-layer--ready')).toBeAttached();
     await page.waitForTimeout(SETTLE_MS);
   }
-  await page.getByRole('button', { name: 'View climate details' }).click();
+  await expect(page.locator('.detail-mirror')).toBeVisible();
 }
 
 async function assertReadablePanel(
@@ -113,9 +116,8 @@ test('fine-pointer live 3D: the detail panel is visible and scrollable', async (
     text: document.activeElement?.textContent?.trim() ?? '',
   }));
   expect(
-    restored.id === 'detail-return' ||
-      /View climate details/.test(restored.text),
-    'focus must return to the trigger that opened the detail',
+    restored.id === 'detail-return',
+    'focus must return to the F2 pick proxy after the deep-link detail closes',
   ).toBe(true);
   await context.close();
 });

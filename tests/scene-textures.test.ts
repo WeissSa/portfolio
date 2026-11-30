@@ -142,21 +142,27 @@ describe('book spine atlas', () => {
   ];
   const atlas = planBookSpineAtlas('atlas', books);
 
-  it('renders one spine label per book', () => {
+  it('renders one short, cell-fitting spine label per book', () => {
     const labels = textOps(atlas).map((op) => op.text);
-    expect(labels).toContain('★ Gusto - Software Engineer');
-    expect(labels).toContain('Mabin');
+    expect(labels).toContain('★ GUSTO');
+    expect(labels).toContain('MABIN');
+    // Round 7: a full title rotated into a 64px cell showed only a clipped
+    // fragment. Short labels and their font size must fit the whole cell.
+    const cellH = 256 / Math.ceil(books.length / 4);
+    for (const op of textOps(atlas)) {
+      expect(op.text.length).toBeLessThanOrEqual(9);
+      const fontPx = Number(op.font.match(/(\d+)px/)?.[1] ?? 0);
+      expect(fontPx * op.text.length * 0.55).toBeLessThanOrEqual(cellH - 8);
+    }
   });
 
   it('marks featured volumes with a star', () => {
     expect(textOps(atlas).some((op) => op.text.startsWith('★'))).toBe(true);
   });
 
-  it('truncates overlong titles deterministically', () => {
-    const long = textOps(atlas).find((op) => op.text.includes('Extremely'));
-    expect(long).toBeDefined();
-    expect(long?.text.endsWith('…')).toBe(true);
-    expect(long?.text.length ?? 99).toBeLessThanOrEqual(30);
+  it('derives distinctive labels from the first word of a long title', () => {
+    const long = textOps(atlas).find((op) => op.text.includes('EXTREM'));
+    expect(long?.text).toBe('EXTREM');
   });
 });
 

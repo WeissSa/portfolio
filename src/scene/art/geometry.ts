@@ -1347,8 +1347,12 @@ export function createRugGeometry(
   shape.quadraticCurveTo(-w, d, -w, d - r);
   shape.lineTo(-w, -d + r);
   shape.quadraticCurveTo(-w, -d, -w + r, -d);
+  // Round 7: a thinner slab keeps the side walls from cutting across the floor
+  // at shallow camera angles (the "random clipping" in the owner review). The
+  // group's Y offset seats it above the floor; polygonOffset in the material
+  // guarantees it wins the depth tie against the coplanar floor plane.
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.02,
+    depth: 0.01,
     bevelEnabled: false,
     curveSegments: 4,
   });
@@ -1368,9 +1372,12 @@ export function createLamp(seed: string | number): RoomPart[] {
     new THREE.Vector2(0.07, 0.06),
     new THREE.Vector2(0.035, 0.09),
   ];
+  // Round 7: a real lampshade tapers UPWARD — wide mouth at the bottom,
+  // narrow crown at the top. The old profile (0.1 → 0.23) inverted the lathe
+  // and rendered a funnel. Keep the finial/bulb attached to the narrow crown.
   const shadeProfile = [
-    new THREE.Vector2(0.1, 0),
-    new THREE.Vector2(0.23, 0.3),
+    new THREE.Vector2(0.23, 0),
+    new THREE.Vector2(0.1, 0.3),
   ];
   const poleH = 1.32;
   const shadeY = poleH + 0.05;

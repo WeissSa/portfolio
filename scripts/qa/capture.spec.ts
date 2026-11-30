@@ -259,7 +259,7 @@ test.describe('key capture matrix (desktop / tablet / mobile)', () => {
 
     await open(page, 'experience');
     await capture(page, 'desktop_3d_experience', true);
-    await pickDetail(page, 664, 378, 'book');
+    await pickDetail(page, 47, 526, 'book');
     await expectVisiblePanel(page, 'book');
     // Camera flies to BOOK_VIEWPOINT and the cover page turns via damp.
     await page.waitForTimeout(2600);
@@ -276,13 +276,16 @@ test.describe('key capture matrix (desktop / tablet / mobile)', () => {
     await page.goto('#/projects');
     await page.locator('.scene-layer--ready').waitFor({ state: 'attached' });
     await page.waitForTimeout(SWIFT_SETTLE_MS);
-    await pickDetail(page, 900, 440, 'case');
+    await pickDetail(page, 256, 646, 'case');
     await expectVisiblePanel(page, 'case');
     await page.waitForTimeout(2600);
     await page.screenshot({
       path: resolve(SHOTS, 'desktop_3d_case-detail.png'),
     });
     await closeDialogs(page);
+    // The camera is still flying back from the case close-up; settling the
+    // room before the next hash jump keeps the monitor pick calibrated.
+    await page.waitForTimeout(3200);
 
     await page.goto('#/about');
     await page.locator('.scene-layer--ready').waitFor({ state: 'attached' });
@@ -301,7 +304,8 @@ test.describe('key capture matrix (desktop / tablet / mobile)', () => {
     await page.locator('.scene-layer--ready').waitFor({ state: 'attached' });
     await page.waitForTimeout(SWIFT_SETTLE_MS);
     await closeDialogs(page);
-    await page.getByRole('button', { name: 'View climate details' }).click();
+    // Round 7: no redundant DOM trigger — the deep link opens the same panel.
+    await page.goto('?detail=climate#/climate');
     await expectVisiblePanel(page, 'projector');
     const projectorMirror = page.locator('.detail-mirror');
     // Wait for CONTENT inside the mirror, not just its shell.

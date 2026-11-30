@@ -51,13 +51,16 @@ export const ZONE_VIEWPOINTS: Record<Route, ZoneViewpoint> = {
     ],
   },
   /**
-   * The Library — Experience: face the bookshelf head-on, close enough that
-   * the ★ starred spine labels are actually readable (owner round 6). The
-   * extra rightward target nudges the shelf fully into the clear left band.
+   * The Library — Experience. Round 7: the old pose framed only 3 of the 6
+   * starred volumes in the clear left band (two were below the viewport, one
+   * sat under the DOM column) — hence "books are unclickable". Pull back and
+   * aim further right so ALL six ★ volumes land inside x∈[55,660], y∈[70,830]
+   * at 1440×900 while their spines stay ~96–108 px tall. The readable DOM list
+   * remains the single source of full titles; the painted spines are décor.
    */
   '/experience': {
-    position: [SHELF_POSITION[0] + 1.85, 1.55, SHELF_POSITION[2] + 0.08],
-    target: [SHELF_POSITION[0] + 0.15, 1.45, SHELF_POSITION[2]],
+    position: [SHELF_POSITION[0] + 3.3, 1.35, SHELF_POSITION[2] - 0.3],
+    target: [SHELF_POSITION[0], 1.3, SHELF_POSITION[2] - 1.0],
   },
   /**
    * Game cases on the desk shelf — Projects. Round 6 (owner): the old pose was

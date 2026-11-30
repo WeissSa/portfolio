@@ -7,26 +7,29 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import {
-  HOME_BADGE_SIZE,
-  homeControlPlacement,
-} from '../src/scene/HomeControl';
 import { DESK_TOP_HEIGHT, createGameCases } from '../src/scene/art/geometry';
 import { DESK_POSITION } from '../src/scene/placement';
 import { getZoneViewpoint } from '../src/scene/viewpoints';
 
 const FOV = 50;
 const DESKTOP = { width: 1440, height: 900 };
-const MOBILE = { width: 390, height: 844 };
 
-describe('round 6: HOME control', () => {
-  it('is vertically centred and still a 44px touch target', () => {
-    expect(homeControlPlacement(1.6)[1]).toBe(0);
-    const worldPx = (height: number): number =>
-      (HOME_BADGE_SIZE.height / (2 * 1.1 * Math.tan((FOV * Math.PI) / 360))) *
-      height;
-    expect(worldPx(DESKTOP.height)).toBeGreaterThanOrEqual(44);
-    expect(worldPx(MOBILE.height)).toBeGreaterThanOrEqual(44);
+describe('round 7: HOME control', () => {
+  const css = readFileSync(resolve('src/styles/p5.css'), 'utf8');
+  const rule = css.match(/\.diegetic-home-control\s*\{([\s\S]*?)\}/);
+
+  it('is a fixed DOM control anchored to the bottom-left corner', () => {
+    expect(rule, 'diegetic-home-control CSS rule exists').not.toBeNull();
+    expect(rule?.[1]).toContain('position: fixed');
+    expect(rule?.[1]).toMatch(/left:\s*var\(--space-md\)/);
+    expect(rule?.[1]).toMatch(/bottom:\s*var\(--space-md\)/);
+    // No leftover in-world camera-space badge.
+    expect(css).not.toContain('diegetic-home-control__plate');
+  });
+
+  it('keeps a 44px touch target in the same rule', () => {
+    expect(rule?.[1]).toContain('min-height: 44px');
+    expect(rule?.[1]).toContain('min-width: 44px');
   });
 });
 

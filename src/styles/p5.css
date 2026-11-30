@@ -501,6 +501,40 @@
   display: none;
 }
 
+/*
+ * Round 7 HOME control. The old camera-space plate projected to screen centre;
+ * this is a real DOM button pinned to the BOTTOM-LEFT corner, framed like the
+ * in-world brass plaque. It lives outside .app-shell (so a modal detail cannot
+ * make it inert) and above the scrim, but only occupies a small corner and
+ * never overlaps the right-side content column or a scene pick target.
+ */
+.diegetic-home-control {
+  position: fixed;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  z-index: 13;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: 2px solid var(--state-focus);
+  background: color-mix(in srgb, var(--p5-black) 88%, transparent);
+  box-shadow: 0 0 0 3px var(--p5-ink);
+  color: var(--p5-yellow);
+  font-family: 'Anton', 'Arial Narrow', Haettenschweiler, sans-serif;
+  font-size: var(--type-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.diegetic-home-control:hover,
+.diegetic-home-control:focus-visible {
+  background: var(--p5-yellow);
+  color: var(--p5-ink);
+  outline: 3px solid var(--state-focus);
+  outline-offset: 2px;
+}
+
 /* --------------------------------------------------------------------------
  * UX fix pass (2026-11-25): the READABLE detail is one visible, scrollable DOM
  * panel in every mode — the a11y mirror of polish(c) is now the authoritative

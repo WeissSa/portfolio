@@ -142,6 +142,12 @@ export function createRoomMaterials(
         : PALETTE.rugIndigo,
       roughness: 1,
       metalness: 0,
+      // Round 7: the rug lies almost flush with the floor plane. Bias its
+      // fragments forward in depth so the two coplanar surfaces can never
+      // z-fight ("carpet clips randomly") regardless of camera angle.
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
     }),
     metalDark: standard({
       color: PALETTE.metalDark,
@@ -218,14 +224,17 @@ export function createRoomMaterials(
       metalness: 0.04,
     }),
     /**
-     * Shared spine atlas: each label quad maps into its own cell. Round 6:
-     * the dim library light left the ★ titles unreadable, so the atlas feeds a
-     * faint uniform emissive term — no extra light, material or draw call.
+     * Shared spine atlas: each label quad maps into its own cell. Round 7 root
+     * cause of "unreadable books": the old uniform WHITE emissive (0.55) added
+     * a constant glow that washed the atlas map out to a blank pale rectangle.
+     * Drive the emissive with the SAME atlas so the painted glyphs — not a flat
+     * colour — are what the dim library light lifts. No extra light/draw call.
      */
     bookAtlas: standard({
       map: textures.bookAtlas,
       emissive: new THREE.Color(DESIGN_TOKENS.material.textureNeutral),
-      emissiveIntensity: 0.55,
+      emissiveMap: textures.bookAtlas,
+      emissiveIntensity: 0.65,
     }),
     caseLabel: standard({
       map: textures.caseLabels,

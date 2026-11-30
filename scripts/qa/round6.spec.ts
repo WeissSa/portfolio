@@ -188,7 +188,7 @@ test.describe('round 6 real-browser regressions', () => {
     const page = await context.newPage();
     await settle(page, '#/experience');
     // ★ featured book (Paper) — picked with a real pointer, not store injection.
-    await page.mouse.click(140, 580);
+    await page.mouse.click(47, 526);
     const panel = page.locator('.detail-mirror');
     await expect(panel).toBeVisible();
     const body = panel.locator('.detail-mirror__body');
@@ -230,10 +230,10 @@ test.describe('round 6 real-browser regressions', () => {
     const page = await context.newPage();
     await settle(page, '#/experience');
     // Plain (non-★) volume: no pick, no hover highlight.
-    await page.mouse.click(320, 580);
+    await page.mouse.click(651, 785);
     await expect(page.locator('.detail-mirror')).toHaveCount(0);
     // ★ volume: opens its own detail via a real pointer pick.
-    await page.mouse.click(140, 580);
+    await page.mouse.click(47, 526);
     await expect(page.locator('.detail-mirror h2')).toHaveText(
       'Paper - Frontend Engineering Intern',
     );
@@ -337,7 +337,8 @@ test.describe('round 6 real-browser regressions', () => {
     });
 
     await settle(page, '#/climate');
-    await page.getByRole('button', { name: 'View climate details' }).click();
+    // Round 7: the climate detail is opened via its shareable deep link.
+    await page.goto('?detail=climate#/climate');
     const body = page.locator('.detail-mirror__body');
     await expect(body).toBeVisible();
     await expect

@@ -64,7 +64,14 @@ describe('zone viewpoints', () => {
     expect(ZONE_VIEWPOINTS['/about'].target[1]).toBeCloseTo(
       DESK_TOP_HEIGHT + 0.12,
     );
-    expect(ZONE_VIEWPOINTS['/experience'].target[2]).toBe(SHELF_POSITION[2]);
+    // Round 7: pulled back and aimed further right so all six ★ books land in
+    // the clear left band (see tests/round7-fixes.test.ts for the projection).
+    expect(ZONE_VIEWPOINTS['/experience'].target[2]).toBeCloseTo(
+      SHELF_POSITION[2] - 1.0,
+    );
+    expect(ZONE_VIEWPOINTS['/experience'].position[0]).toBeCloseTo(
+      SHELF_POSITION[0] + 3.3,
+    );
     expect(ZONE_VIEWPOINTS['/climate'].target[2]).toBe(SCREEN_POSITION[2]);
   });
 

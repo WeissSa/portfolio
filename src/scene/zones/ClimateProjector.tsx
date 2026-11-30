@@ -6,10 +6,10 @@
  * from the SAME pure `drawHeatmap()` routine the DOM widget uses, plus a title
  * and the year — a diegetic heatmap, nothing more. The "Is Today Weirdly
  * Hot/Cold?" verdict, the full statement and the attributions live ONLY in the
- * one readable DOM panel (the shared DetailOverlay). A year dial (two pickable
- * meshes) writes the SHARED `selectedClimateYear` store field; clicking the
- * screen opens that SAME single panel. No second dialog, no painted duplicate.
- * The room-owned projector body + additive light cone stay in Room.tsx.
+ * one readable DOM climate zone. Round 7 removed the diegetic year dial: it
+ * duplicated the accessible year selector already in that zone. Clicking the
+ * screen opens the SAME single detail panel. No second dialog, no painted
+ * duplicate. The room-owned projector body + additive light cone stay in Room.tsx.
  *
  * Picking follows the established zone pattern: group handlers stop
  * propagation, and the whole canvas is pointer-events:none until
@@ -17,7 +17,7 @@
  * keyboard/SR visitors always use the DOM equivalent. Headless R3F tests are
  * structural only; pixel-level appearance needs a browser screenshot review.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { CLIMATE_TITLE } from '../../content/climate';
@@ -38,7 +38,6 @@ import {
 import { PALETTE } from '../art/palette';
 import { useDeferredDispose } from '../../lib/deferred-dispose';
 import { focusDetailTrigger } from '../../lib/detail-mode';
-import { PickableEdges, pickAffordance, useZoneSpotlight } from '../affordance';
 import { PROJECTED_PANEL, projectedStripBounds } from '../diegetic';
 import { DESIGN_TOKENS } from '../../styles/design-tokens';
 import { usePortfolioStore } from '../../state/store';
@@ -121,9 +120,9 @@ export function buildProjectorTexture(
   drawHeatmap(ctx, cells, year, PROJECTOR_PALETTE);
   ctx.restore();
 
-  // One ambient strip: the year dial plus a single affordance that points at
-  // the ONE readable DOM panel. No painted BACK/INFO content copy, no second
-  // interactive surface — the pointer menu (outside the shell) owns nav.
+  // One ambient strip: a single affordance pointing at the ONE readable DOM
+  // panel. Round 7 removed the painted year dial + its two meshes — the
+  // accessible year selector lives in the climate zone, not on this screen.
   const bounds = projectedStripBounds();
   const stripTop = bounds.stripTop;
   ctx.fillStyle = INK;
@@ -138,24 +137,12 @@ export function buildProjectorTexture(
   ctx.fillRect(18, bounds.bottomRuleTop, PROJECTOR_TEXTURE_WIDTH - 36, 3);
   ctx.fillStyle = DESIGN_TOKENS.p5.link;
   ctx.fillRect(24, bounds.purpleRuleTop, PROJECTOR_TEXTURE_WIDTH - 48, 2);
-  ctx.fillStyle = PALETTE.brassDark;
-  ctx.fillRect(
-    PROJECTOR_TEXTURE_WIDTH * 0.52,
-    stripTop + 8,
-    2,
-    PROJECTED_PANEL.stripHeight - 16,
-  );
   ctx.textAlign = 'center';
   ctx.fillStyle = DESIGN_TOKENS.climate.projectorPlaqueText;
   ctx.font = `bold ${PROJECTED_PANEL.fontPx}px ${DISPLAY_FONT}`;
   ctx.fillText(
-    'Change year ◀ ▶',
-    PROJECTOR_TEXTURE_WIDTH * 0.28,
-    PROJECTED_PANEL.textBaseline,
-  );
-  ctx.fillText(
     UI_COPY.projectorPaintedCta,
-    PROJECTOR_TEXTURE_WIDTH * 0.76,
+    PROJECTOR_TEXTURE_WIDTH / 2,
     PROJECTED_PANEL.textBaseline,
   );
 
@@ -192,10 +179,6 @@ export function ClimateProjector({
   );
   const openDetail = usePortfolioStore((state) => state.openDetail);
   const invalidate = useThree((state) => state.invalidate);
-  // Climate-zone spotlight: the year dial + back/info strip gain gold edges
-  // after the camera settles, matching the plaque/CRT/book/case affordances.
-  const spotlight = useZoneSpotlight('/climate');
-  const [dialHover, setDialHover] = useState<'prev' | 'next' | null>(null);
 
   // Cached: loadClimate bails out when status is ready/loading, so mounting the
   // room (or re-entering the zone) never refetches the API/snapshot (§4.4).
@@ -240,7 +223,7 @@ export function ClimateProjector({
   const shouldPaint = paintedRef.current;
 
   // A per-dataset cache removes the 1024×576 canvas repaint + GPU upload spike
-  // when the year dial is clicked back and forth. New data starts a new cache;
+  // when the shared year selector changes. New data starts a new cache;
   // the effect disposes every texture in the old one (no leak across toggles).
   // The deps intentionally START A NEW CACHE (and dispose the old one) when the
   // dataset/factory changes; the memo body itself needs no values.
@@ -288,41 +271,9 @@ export function ClimateProjector({
     if (material !== materials.screenFabric) material.dispose();
   }, [material, materials.screenFabric]);
 
-  // The dial's two meshes are owned by this zone (Room only owns the cloth).
-  const prevGeometry = useMemo(
-    () => new THREE.BoxGeometry(0.13, 0.13, 0.04),
-    [],
-  );
-  const nextGeometry = useMemo(
-    () => new THREE.BoxGeometry(0.13, 0.13, 0.04),
-    [],
-  );
-  useDeferredDispose(() => {
-    prevGeometry.dispose();
-    nextGeometry.dispose();
-  }, [prevGeometry, nextGeometry]);
+  // Round 7: no diegetic year dial — the accessible year selector in the
+  // climate zone is the one source of truth. Only the screen itself is picked.
   useEffect(() => () => void (document.body.style.cursor = ''), []);
-
-  // `years` is newest-first: ◀ steps toward older years, ▶ toward newer ones.
-  // Step from the RENDERED year so a stale stored year cannot strand the dial.
-  const stepYear =
-    (direction: 'prev' | 'next') => (event: ThreeEvent<MouseEvent>) => {
-      event.stopPropagation();
-      const index = years.indexOf(renderYear);
-      const target =
-        direction === 'prev'
-          ? years[index < 0 ? 0 : Math.min(index + 1, years.length - 1)]
-          : years[index < 0 ? 0 : Math.max(index - 1, 0)];
-      if (target !== undefined && target !== renderYear) {
-        setSelectedClimateYear(target);
-      }
-    };
-
-  const stripY =
-    -PROJECTED_PANEL.screenHeight / 2 +
-    ((PROJECTED_PANEL.stripHeight / PROJECTED_PANEL.textureHeight) *
-      PROJECTED_PANEL.screenHeight) /
-      2;
 
   const onScreenClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
@@ -340,15 +291,6 @@ export function ClimateProjector({
     event.stopPropagation();
     document.body.style.cursor = '';
   };
-  const onDialOver =
-    (direction: 'prev' | 'next') => (event: ThreeEvent<PointerEvent>) => {
-      onPointerOver(event);
-      setDialHover(direction);
-    };
-  const onDialOut = (event: ThreeEvent<PointerEvent>) => {
-    onPointerOut(event);
-    setDialHover(null);
-  };
 
   return (
     <group name="climate-projector-content">
@@ -359,38 +301,6 @@ export function ClimateProjector({
         onPointerOut={onPointerOut}
       >
         <mesh geometry={screenGeometry} material={material} />
-      </group>
-      <group name="climate-year-dial">
-        <mesh
-          name="climate-year-prev"
-          geometry={prevGeometry}
-          material={materials.brass}
-          position={[-0.38, stripY, 0.03]}
-          onClick={stepYear('prev')}
-          onPointerOver={onDialOver('prev')}
-          onPointerOut={onDialOut}
-        />
-        <PickableEdges
-          geometry={prevGeometry}
-          position={[-0.38, stripY, 0.03]}
-          state={pickAffordance(dialHover === 'prev', false, spotlight)}
-          name="projected-prev-affordance"
-        />
-        <mesh
-          name="climate-year-next"
-          geometry={nextGeometry}
-          material={materials.brass}
-          position={[-0.2, stripY, 0.03]}
-          onClick={stepYear('next')}
-          onPointerOver={onDialOver('next')}
-          onPointerOut={onDialOut}
-        />
-        <PickableEdges
-          geometry={nextGeometry}
-          position={[-0.2, stripY, 0.03]}
-          state={pickAffordance(dialHover === 'next', false, spotlight)}
-          name="projected-next-affordance"
-        />
       </group>
     </group>
   );

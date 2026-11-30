@@ -623,19 +623,34 @@ export function planBookSpineAtlas(
       color: bandColor,
       alpha: 0.9,
     });
-    // Vertical title, bottom-to-top.
-    const label = book.featured
-      ? `★ ${truncate(book.title, 26)}`
-      : truncate(book.title, 28);
-    // Round 6: larger type on the ★ volumes — at the shelf's on-screen size a
-    // 15px atlas glyph was unreadable. The brighter yellow on a darker cloth
-    // keeps AA contrast while the bigger glyph survives minification.
+    // Vertical spine title, bottom-to-top. Round 7: a full 26-character title
+    // rotated into one 64px atlas cell only ever showed a clipped fragment —
+    // "unreadable books". Print a short, distinctive spine word (the full
+    // title lives in the authoritative DOM list) and size it so the WHOLE
+    // label fits inside its cell instead of bleeding into its neighbours.
+    const words = book.title
+      .toUpperCase()
+      .split(/[^A-Z0-9]+/)
+      .filter(Boolean);
+    const stopWords = new Set(['THE', 'AN', 'A', 'OF', 'AND']);
+    const word =
+      words.find(
+        (candidate) => candidate.length >= 4 && !stopWords.has(candidate),
+      ) ??
+      words[0] ??
+      'BOOK';
+    const short = word.slice(0, 6);
+    const label = book.featured ? `★ ${short}` : short;
+    const fontPx = Math.max(
+      10,
+      Math.min(17, Math.floor((cellH - 10) / Math.max(1, label.length * 0.55))),
+    );
     ops.push({
       kind: 'text',
       text: label,
       x: cx + cellW / 2,
       y: cy + cellH / 2,
-      font: `${book.featured ? 19 : 14}px ${DISPLAY_FONT}`,
+      font: `${fontPx}px ${DISPLAY_FONT}`,
       color: book.featured ? PALETTE.p5Yellow : PALETTE.paper,
       align: 'center',
       angle: -Math.PI / 2,

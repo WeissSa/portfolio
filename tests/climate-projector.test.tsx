@@ -156,15 +156,17 @@ describe('buildProjectorTexture (shared drawer, headless)', () => {
     expect(calls.map((call) => call.method)).toContain('restore');
   });
 
-  it('paints one ambient strip (year + a pointer to the single panel), no global nav copy', () => {
+  it('paints one ambient strip (a pointer to the single panel), no dial or global nav copy', () => {
     const a = recordingFactory();
     buildProjectorTexture(SMALL_CELLS, 2024, a.factory);
     const texts = a.calls
       .filter((call) => call.method === 'fillText')
       .map((call) => String(call.args[0]));
-    expect(texts.some((text) => text.toLowerCase().includes('year'))).toBe(
-      true,
-    );
+    // Round 7: the diegetic "Change year ◀ ▶" dial text is gone; the year is
+    // still painted in the heatmap heading, but no year CONTROL is on the wall.
+    expect(
+      texts.some((text) => text.toLowerCase().includes('change year')),
+    ).toBe(false);
     expect(texts.some((text) => text.includes('VIEW DETAILS'))).toBe(true);
     // No second interactive content copy painted on the wall.
     for (const label of ['BACK', 'INFO']) {
@@ -245,7 +247,9 @@ describe('ClimateProjector R3F zone (headless, structural)', () => {
     screenGeometry.dispose();
   });
 
-  it('year dial → store change → per-year texture cache (no repaint spike)', async () => {
+  it('shared year change → per-year texture cache (no repaint spike)', async () => {
+    // Round 7 removed the diegetic dial; the accessible year selector in the
+    // climate zone writes the SAME store field, so cache behaviour is unchanged.
     const { factory, calls } = recordingFactory();
     const renderer = await mount(factory);
     const firstTexture = (
@@ -253,21 +257,13 @@ describe('ClimateProjector R3F zone (headless, structural)', () => {
     ).map as THREE.CanvasTexture;
     const disposeFirst = vi.spyOn(firstTexture, 'dispose');
 
-    const next = renderer.scene.find(
-      (node) => node.props.name === 'climate-year-next',
-    )!;
-    const stopPropagation = vi.fn();
     calls.length = 0;
-    act(() => next.props.onClick({ stopPropagation }));
-
-    // Years are newest-first [2025, 2024, 2023, 2020]; ▶ moves to 2025.
-    expect(usePortfolioStore.getState().selectedClimateYear).toBe(2025);
-    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    act(() => usePortfolioStore.setState({ selectedClimateYear: 2025 }));
     const secondTexture = (
       screenMesh(renderer).material as THREE.MeshBasicMaterial
     ).map as THREE.CanvasTexture;
     expect(secondTexture).not.toBe(firstTexture);
-    // 3c P7: cached textures are NOT disposed on a dial switch.
+    // 3c P7: cached textures are NOT disposed on a year switch.
     expect(disposeFirst).not.toHaveBeenCalled();
     expect(
       calls
@@ -276,13 +272,9 @@ describe('ClimateProjector R3F zone (headless, structural)', () => {
         .some((line) => line.includes('2025')),
     ).toBe(true);
 
-    // ◀ returns to 2024: the original CanvasTexture is reused (zero repaint).
+    // Returning to 2024 reuses the original CanvasTexture (zero repaint).
     calls.length = 0;
-    const prev = renderer.scene.find(
-      (node) => node.props.name === 'climate-year-prev',
-    )!;
-    act(() => prev.props.onClick({ stopPropagation: vi.fn() }));
-    expect(usePortfolioStore.getState().selectedClimateYear).toBe(2024);
+    act(() => usePortfolioStore.setState({ selectedClimateYear: 2024 }));
     const again = (screenMesh(renderer).material as THREE.MeshBasicMaterial)
       .map as THREE.CanvasTexture;
     expect(again).toBe(firstTexture);
@@ -348,39 +340,20 @@ describe('ClimateProjector R3F zone (headless, structural)', () => {
     screenGeometry.dispose();
   });
 
-  it('year-dial prev/next are no-ops at the dataset boundaries', async () => {
+  it('renders no diegetic year dial meshes (round 7)', async () => {
     const renderer = await mount();
-    const next = renderer.scene.find(
-      (node) => node.props.name === 'climate-year-next',
-    )!;
-    const prev = renderer.scene.find(
-      (node) => node.props.name === 'climate-year-prev',
-    )!;
-
-    act(() => usePortfolioStore.setState({ selectedClimateYear: 2025 }));
-    act(() => next.props.onClick({ stopPropagation: vi.fn() }));
-    expect(usePortfolioStore.getState().selectedClimateYear).toBe(2025);
-
-    act(() => usePortfolioStore.setState({ selectedClimateYear: 2020 }));
-    act(() => prev.props.onClick({ stopPropagation: vi.fn() }));
-    expect(usePortfolioStore.getState().selectedClimateYear).toBe(2020);
-
-    await renderer.unmount();
-    disposeRoomMaterials(materials);
-    screenGeometry.dispose();
-  });
-
-  it('a 3D dial change is visible in the 2D year selector (shared store)', async () => {
-    const renderer = await mount();
-    const next = renderer.scene.find(
-      (node) => node.props.name === 'climate-year-next',
-    )!;
-    act(() => next.props.onClick({ stopPropagation: vi.fn() }));
-    expect(usePortfolioStore.getState().selectedClimateYear).toBe(2025);
-
-    renderWithProviders(<ClimateView />);
-    expect(screen.getByLabelText('Select Year')).toHaveValue('2025');
-
+    for (const name of [
+      'climate-year-dial',
+      'climate-year-prev',
+      'climate-year-next',
+      'projected-prev-affordance',
+      'projected-next-affordance',
+    ]) {
+      expect(
+        renderer.scene.findAll((node) => node.props.name === name),
+        `${name} must be absent`,
+      ).toHaveLength(0);
+    }
     await renderer.unmount();
     disposeRoomMaterials(materials);
     screenGeometry.dispose();
@@ -566,32 +539,32 @@ describe('ClimateProjectorPanel (accessible DOM equivalent)', () => {
 });
 
 describe('keyboard path in 3D + unchanged 2D route', () => {
-  it('Tab/Enter on the projector trigger opens the dialog in 3D', async () => {
-    const user = userEvent.setup();
-    window.location.hash = '#/climate';
-    renderWithProviders(<App />); // mounts in 2D (jsdom has no WebGL2)
-    act(() => usePortfolioStore.setState({ mode: '3d' }));
+  it('opens the dialog via the shareable deep link, with no redundant button', async () => {
+    window.history.replaceState({}, '', '/?detail=climate#/climate');
+    try {
+      renderWithProviders(<App />); // mounts in 2D (jsdom has no WebGL2)
+      act(() => usePortfolioStore.setState({ mode: '3d' }));
 
-    const trigger = screen.getByRole('button', {
-      name: 'View climate details',
-    });
-    trigger.focus();
-    expect(trigger).toHaveFocus();
-    await user.keyboard('{Enter}');
-    expect(usePortfolioStore.getState().activeDetail?.kind === 'climate').toBe(
-      true,
-    );
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      expect(
+        await screen.findByRole('dialog', { name: /Climate/ }),
+      ).toBeInTheDocument();
+      expect(
+        usePortfolioStore.getState().activeDetail?.kind === 'climate',
+      ).toBe(true);
+      // Round 7: the duplicate "View climate details" trigger is gone.
+      expect(
+        screen.queryByRole('button', { name: 'View climate details' }),
+      ).not.toBeInTheDocument();
 
-    // Leaving 3D clears the panel but keeps the shared year.
-    act(() => usePortfolioStore.getState().setMode('2d'));
-    expect(usePortfolioStore.getState().activeDetail?.kind === 'climate').toBe(
-      false,
-    );
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'View climate details' }),
-    ).not.toBeInTheDocument();
+      // Leaving 3D clears the panel but keeps the shared year.
+      act(() => usePortfolioStore.getState().setMode('2d'));
+      expect(
+        usePortfolioStore.getState().activeDetail?.kind === 'climate',
+      ).toBe(false);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
   });
 
   it('renders the full 2D /climate view with the shared year selector', async () => {

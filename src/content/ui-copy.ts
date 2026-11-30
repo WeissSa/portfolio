@@ -17,8 +17,13 @@ export const UI_COPY = {
   close: 'Close',
   /** Accessible name of the sr-only pick trigger / focus return target. */
   backToRoom: 'Back to the room',
-  /** DOM trigger that opens the climate detail from the Climate zone. */
-  viewClimateDetails: 'View climate details',
+  /**
+   * Round 7: the always-available HOME affordance. A DOM control anchored to
+   * the bottom-left corner of the viewport and framed like the in-world brass
+   * plaque (the old in-world plate projected to screen centre and read as a
+   * floating bug). Human-facing: never "Back to the room" as its label.
+   */
+  homeControl: 'Home',
   /** Dialog name + visible heading for the climate detail. */
   climateDetailsTitle: `${CLIMATE_TITLE} — Details`,
   /** Screen-reader announcement when the climate detail opens. */

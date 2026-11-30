@@ -28,7 +28,6 @@ import {
 } from './art/static-cache';
 import { DustMotes } from './ambient/DustMotes';
 import { CameraRig } from './CameraRig';
-import { HomeControl } from './HomeControl';
 import { PLAQUE } from './diegetic';
 import { PainterlyPass } from './effects/PainterlyPass';
 import { createCoalescedPointerEvents } from './perf-events';
@@ -772,8 +771,8 @@ export default function Room({
         tier={quality}
       />
       <SceneReadySignal onReady={onReady} />
-      {/* Round-3 review: diegetic HOME control in every zone (fine pointer). */}
-      <HomeControl />
+      {/* Round 7: HOME is a DOM control pinned bottom-left (see
+          ui/HomeControlButton.tsx); no in-world camera-space plate remains. */}
       <RoomScene
         seed={seed}
         quality={quality}
