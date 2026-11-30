@@ -51,7 +51,7 @@ describe('posts content schema', () => {
       (post) => post.title === 'Gusto - Full-Time Engineer',
     );
     expect(fullTime?.descriptionHtml).toBe(
-      '<p>After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as a Software Engineer and have been promoted to L1, then L2, and most recently L3. There is more I cannot share outside my NDA, but I can say that I have been exploring a variety of exciting AI tools.</p>',
+      '<p>After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as an L1 Software Engineer and have been promoted to L2 and, most recently, L3. I have led projects, introduced architectural standards, and learned how to build effective AI systems that help us ship more code, better and faster.</p>',
     );
     expect(
       POSTS.find((post) => post.title === 'Gusto - Software Engineering Intern')

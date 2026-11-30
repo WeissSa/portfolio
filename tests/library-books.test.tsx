@@ -56,7 +56,7 @@ describe('book selection → shared DOM detail panel', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     // The SAME PostCard markup as 2D: description + NDA note are real DOM.
     expect(dialog).toHaveTextContent(
-      /promoted to L1, then L2, and most recently L3/,
+      /I started as an L1 Software Engineer and have been promoted to L2 and, most recently, L3/,
     );
     expect(dialog).toHaveTextContent(
       'Source code is private — details under NDA.',

@@ -46,7 +46,7 @@ describe('Experience library (2D)', () => {
     const description = await screen.findByTestId('post-description');
     expect(description).toContainElement(
       screen.getByText(
-        /where I am on their Time Off team\. I started as a Software Engineer and have been promoted to L1, then L2, and most recently L3\./,
+        /where I am on their Time Off team\. I started as an L1 Software Engineer and have been promoted to L2 and, most recently, L3\./,
       ),
     );
     expect(

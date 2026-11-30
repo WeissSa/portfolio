@@ -37,9 +37,12 @@ describe('bio content', () => {
     expect(NOW_EXCERPTS).toHaveLength(2);
     expect(NOW_EXCERPTS[0]).toContain('Time Off team');
     expect(NOW_EXCERPTS[0]).toContain(
-      'promoted to L1, then L2, and most recently L3',
+      'I started as an L1 Software Engineer and have been promoted to L2 and, most recently, L3',
     );
-    expect(NOW_EXCERPTS[1]).toContain('AI tools');
+    // Exact pin of the owner's final sentence (no typos, no stale AI-tools copy).
+    expect(NOW_EXCERPTS[1]).toBe(
+      'I have led projects, introduced architectural standards, and learned how to build effective AI systems that help us ship more code, better and faster.',
+    );
     for (const excerpt of NOW_EXCERPTS) {
       expect(gusto?.descriptionHtml).toContain(excerpt);
     }

@@ -14,16 +14,16 @@ export interface RawPost {
 
 export const RAW_POSTS: RawPost[] = [
   /**
-   * Provenance: title/description updated 2026-11-29 per owner. L1/L2 are
-   * corroborated by the owner's public LinkedIn profile
-   * (https://linkedin.com/in/samuelbsweiss — search-indexed data; direct fetch
-   * returns 999); L3 is per owner. NDA-safe copy only.
+   * Provenance: copy edited by the owner 2026-11-29. The L1 -> L2 -> L3
+   * progression and the led-projects / architectural-standards claims are
+   * owner-asserted. Public LinkedIn search data was consulted (direct fetch
+   * returns 999) but is not the authority for this wording. NDA-safe copy only.
    */
   {
     title: 'Gusto - Full-Time Engineer',
     repo: '/private',
     description:
-      '<p>After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as a Software Engineer and have been promoted to L1, then L2, and most recently L3. There is more I cannot share outside my NDA, but I can say that I have been exploring a variety of exciting AI tools.</p>',
+      '<p>After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as an L1 Software Engineer and have been promoted to L2 and, most recently, L3. I have led projects, introduced architectural standards, and learned how to build effective AI systems that help us ship more code, better and faster.</p>',
     tags: [
       '★',
       'Web Development',

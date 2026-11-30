@@ -19,8 +19,8 @@ export const BIO_PARAGRAPH =
  * post description (the authoritative current-role copy).
  */
 export const NOW_EXCERPTS: readonly string[] = [
-  'After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as a Software Engineer and have been promoted to L1, then L2, and most recently L3.',
-  'I can say that I have been exploring a variety of exciting AI tools.',
+  'After graduating I happily took a return offer to Gusto, where I am on their Time Off team. I started as an L1 Software Engineer and have been promoted to L2 and, most recently, L3.',
+  'I have led projects, introduced architectural standards, and learned how to build effective AI systems that help us ship more code, better and faster.',
 ];
 
 /** Hobbies excerpt — verbatim from the bio paragraph. */
