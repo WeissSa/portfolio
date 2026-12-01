@@ -1,13 +1,25 @@
 .DS_Store
 node_modules
 /dist
+coverage
+
+# stray literal "~" artifact (formerly tracked; purged from history and now
+# untracked; root-anchored so it matches a file or a directory at the root)
+/~
 
 
 # local env files
 .env.local
 .env.*.local
 
-# Log files
+# Playwright QA artifacts (screenshots/recordings/perf under qa-evidence/ are
+# generated locally on demand and ignored; the perf baseline JSON is committed)
+qa-evidence/.artifacts/
+qa-evidence/screenshots/
+qa-evidence/recordings/
+qa-evidence/perf/
+
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
