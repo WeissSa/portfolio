@@ -1,8 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { usePortfolioStore } from '../src/state/store';
+
+const read = (relative: string): string =>
+  readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
 
 function renderAbout() {
   usePortfolioStore.getState().closeAllWindows();
@@ -143,5 +148,29 @@ describe('About desktop-OS (2D)', () => {
     expect(
       within(dialog).getByRole('link', { name: /LinkedIn/ }),
     ).toHaveAttribute('href', 'https://linkedin.com/in/samuelbsweiss');
+  });
+
+  it('cascades stacked windows via a custom property, with the pixel math in .p5-window CSS', async () => {
+    const user = userEvent.setup();
+    renderAbout();
+    await user.click(screen.getByRole('button', { name: /Bio/ }));
+    const bioDialog = await screen.findByRole('dialog', { name: 'Bio window' });
+    await user.click(screen.getByRole('button', { name: /Now/ }));
+    const nowDialog = await screen.findByRole('dialog', { name: 'Now window' });
+
+    // The component sets ONLY the stack index; no inline top/left px math.
+    expect(bioDialog.style.getPropertyValue('--p5-window-index')).toBe('0');
+    expect(nowDialog.style.getPropertyValue('--p5-window-index')).toBe('1');
+    expect(bioDialog.style.top).toBe('');
+    expect(bioDialog.style.left).toBe('');
+
+    // The cascade offsets live in exactly one place: the .p5-window rule.
+    const css = read('../src/styles/p5.css');
+    const rule = /\.p5-window\s*\{([\s\S]*?)\}/.exec(css)?.[1];
+    expect(rule, '.p5-window rule exists').toBeTruthy();
+    expect(rule).toContain('--p5-window-step');
+    expect(rule).toMatch(
+      /top:\s*calc\(\s*var\(--p5-window-origin\)\s*\+\s*var\(--p5-window-index\)\s*\*\s*var\(--p5-window-step\)\s*\)/,
+    );
   });
 });

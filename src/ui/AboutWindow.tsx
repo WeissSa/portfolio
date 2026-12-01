@@ -1,6 +1,13 @@
 /**
  * One focus-managed About window. Own file so AboutDesktop stays presentational.
+ *
+ * `memo`-wrapped (owner review): every prop is a primitive or a reference from
+ * AboutDesktop's module-level WINDOWS constant, so opening/closing another
+ * window no longer re-renders the untouched ones. The cascade offset is a
+ * single `--p5-window-index` custom property; the pixel math lives in the
+ * `.p5-window` rule (p5.css), not in an inline style.
  */
+import { memo, type CSSProperties } from 'react';
 import { Button } from '@mantine/core';
 import { useFocusTrap } from '../lib/a11y';
 import { usePortfolioStore } from '../state/store';
@@ -32,7 +39,12 @@ export function focusAfterClose(closedId: AboutWindowId): void {
   }
 }
 
-export function AboutWindow({
+/** Typed inline style: only the cascade index; `.p5-window` owns the math. */
+interface WindowCascadeStyle extends CSSProperties {
+  '--p5-window-index': number;
+}
+
+export const AboutWindow = memo(function AboutWindow({
   spec,
   index,
   isTop,
@@ -53,6 +65,8 @@ export function AboutWindow({
     focusAfterClose(spec.id);
   };
 
+  const cascadeStyle: WindowCascadeStyle = { '--p5-window-index': index };
+
   return (
     <div
       ref={trapRef}
@@ -60,8 +74,8 @@ export function AboutWindow({
       role="dialog"
       aria-label={`${spec.label} window`}
       tabIndex={-1}
-      className="p5-panel p5-panel--slashed absolute z-10 w-[min(92%,34rem)] p5-cut-in"
-      style={{ top: `${16 + index * 28}px`, left: `${16 + index * 28}px` }}
+      className="p5-panel p5-panel--slashed p5-window absolute z-10 w-[min(92%,34rem)] p5-cut-in"
+      style={cascadeStyle}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="p5-display text-base">
@@ -80,4 +94,4 @@ export function AboutWindow({
       <AboutWindowBody id={spec.id} />
     </div>
   );
-}
+});

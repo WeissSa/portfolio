@@ -9,6 +9,19 @@ import { GitHubIcon, LinkedInIcon } from './primitives';
 import { ModeToggle } from './ModeToggle';
 
 /**
+ * Roving-focus navigation keys (owner review: an enum, never bare literals, so
+ * a typo is a compile error). Values are the exact `KeyboardEvent.key` strings.
+ */
+enum MenuNavKey {
+  ArrowDown = 'ArrowDown',
+  ArrowRight = 'ArrowRight',
+  ArrowUp = 'ArrowUp',
+  ArrowLeft = 'ArrowLeft',
+  Home = 'Home',
+  End = 'End',
+}
+
+/**
  * P5 main menu (REWORK_PLAN §3.3): jagged slashed panels, skewed display
  * type, contact icons in the footer. Full keyboard support — Tab works
  * natively on the links; Arrow/Home/End provide roving focus; Enter follows
@@ -41,21 +54,21 @@ export function MainMenu() {
       (event.currentTarget as HTMLElement).dataset.index ?? 0,
     );
     switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowRight':
+      case MenuNavKey.ArrowDown:
+      case MenuNavKey.ArrowRight:
         event.preventDefault();
         focusItem(current + 1);
         break;
-      case 'ArrowUp':
-      case 'ArrowLeft':
+      case MenuNavKey.ArrowUp:
+      case MenuNavKey.ArrowLeft:
         event.preventDefault();
         focusItem(current - 1);
         break;
-      case 'Home':
+      case MenuNavKey.Home:
         event.preventDefault();
         focusItem(0);
         break;
-      case 'End':
+      case MenuNavKey.End:
         event.preventDefault();
         focusItem(ROUTES.length - 1);
         break;

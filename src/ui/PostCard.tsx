@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { memo, useId, useMemo, useState } from 'react';
 import { ActionIcon, Button } from '@mantine/core';
 import { displayTags, postId, type Post } from '../content/posts';
 import { UI_COPY } from '../content/ui-copy';
@@ -14,8 +14,12 @@ export const NDA_NOTE = UI_COPY.ndaNote;
  * its own close control. `data-post-id` (+ `data-project-id` on case cards)
  * and `highlighted` bridge 3D hover/selection back to the matching DOM card.
  * Description HTML is verbatim; repo is an external link with noopener.
+ *
+ * `memo`-wrapped (owner review): every prop is a primitive or a stable content
+ * reference, so a 3D hover that flips ONE card's `highlighted` no longer
+ * re-renders the whole Experience/Projects list.
  */
-export function PostCard({
+export const PostCard = memo(function PostCard({
   post,
   variant = 'library',
   expanded: controlledExpanded,
@@ -122,4 +126,4 @@ export function PostCard({
       )}
     </P5Panel>
   );
-}
+});
